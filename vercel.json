@@ -1,0 +1,13 @@
+{
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/reports.js": {
+      "maxDuration": 30
+    },
+    "api/cafef.js": {
+      "maxDuration": 30
+    }
+  }
+}

@@ -73,6 +73,9 @@ h3{font-size:15px;margin:0 0 6px}
 .tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .tabs button small{font-weight:400;font-size:12px}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--s1)}
+.reps{width:100%;font-size:13px}
+.reps td,.reps th{padding:5px 6px}
+.reps a{color:var(--s1)}
 .disc{font-size:13px;color:var(--ink2);border-left:3px solid var(--warn);padding:8px 12px;background:var(--chip);border-radius:0 8px 8px 0}
 </style>
 </head>
@@ -83,7 +86,7 @@ h3{font-size:15px;margin:0 0 6px}
       <h1>Lọc cổ phiếu – Tín hiệu trading</h1>
       <div class="sub">Chấm điểm kỹ thuật 30 mã lớn của từng sàn HOSE, HNX, UPCoM. Giá tự cập nhật mỗi lần mở trang. Chỉ để tham khảo, không phải khuyến nghị đầu tư.</div>
     </div>
-    <button class="primary" id="reload">↻ Cập nhật giá</button>
+    <div style="display:flex;gap:12px;align-items:center"><a id="logout" href="/?logout" hidden style="color:var(--ink2);font-size:13px">Đăng xuất</a><button class="primary" id="reload">↻ Cập nhật giá</button></div>
   </div>
 
   <div class="tabs" id="tabs" role="tablist">
@@ -105,6 +108,9 @@ h3{font-size:15px;margin:0 0 6px}
         <button class="chipbtn" data-f="trend">Xu hướng tăng</button>
         <button class="chipbtn" data-f="breakout">Breakout</button>
         <button class="chipbtn" data-f="oversold">Bắt đáy</button>
+        <span class="muted" style="font-size:13px;margin-left:4px">Cơ bản:</span>
+        <button class="chipbtn" data-f="fund">★ Đồng thuận MUA (CTCK)</button>
+        <button class="chipbtn" data-f="both">Kỹ thuật + Cơ bản</button>
       </div>
       <input type="search" id="q" placeholder="Tìm mã…">
     </div>
@@ -116,6 +122,9 @@ h3{font-size:15px;margin:0 0 6px}
           <th data-k="chg">% ngày</th>
           <th class="l" data-k="score">Điểm ▼</th>
           <th class="l" data-k="tagsN">Tín hiệu</th>
+          <th class="l" data-k="fundRank">Đồng thuận CTCK</th>
+          <th data-k="tpAvg">Giá MT bình quân</th>
+          <th data-k="upside">Tiềm năng</th>
           <th data-k="rsi">RSI</th>
           <th data-k="volRatio">KL / TB20</th>
           <th data-k="val20">GTGD TB20 (tỷ)</th>
@@ -124,7 +133,7 @@ h3{font-size:15px;margin:0 0 6px}
           <th data-k="tp">Mục tiêu</th>
           <th class="l">60 phiên</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="12" class="msg">Đang tải dữ liệu…</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="15" class="msg">Đang tải dữ liệu…</td></tr></tbody>
       </table>
     </div>
     <div class="note">Bấm vào một mã để xem biểu đồ và lý do chấm điểm. Vùng mua / cắt lỗ / mục tiêu chỉ hiện với mã đạt từ 50 điểm hoặc có tín hiệu bắt đáy, và có giá trị giao dịch bình quân từ 1 tỷ đồng/phiên. Giá đơn vị đồng.</div>
@@ -152,8 +161,17 @@ h3{font-size:15px;margin:0 0 6px}
       </div>
     </div>
     <p><b>Xếp loại:</b> ★ Đáng chú ý (≥ 70 điểm) · ◐ Theo dõi (50–69) · ○ Chưa có tín hiệu (&lt; 50).</p>
+    <h2 style="margin-top:18px">Phân tích cơ bản – đồng thuận của các CTCK</h2>
+    <ul>
+      <li>Tổng hợp báo cáo phân tích của các công ty chứng khoán phát hành trong <b>6 tháng gần nhất</b> (nguồn tổng hợp: Simplize, bổ sung các báo cáo mới nhất trên CafeF mà Simplize chưa có). Mỗi CTCK chỉ tính <b>báo cáo mới nhất</b>.</li>
+      <li>Khuyến nghị được chia 3 nhóm: <b>tích cực</b> (Mua, Khả quan, Tăng tỷ trọng, Outperform…), <b>trung lập</b> (Nắm giữ, Trung lập, Theo dõi…), <b>tiêu cực</b> (Bán, Kém khả quan, Giảm tỷ trọng…).</li>
+      <li><b>Giá MT bình quân</b> = trung bình giá mục tiêu mới nhất của các CTCK. <b>Tiềm năng</b> = Giá MT bình quân so với giá hiện tại.</li>
+      <li>★ <b>Đồng thuận MUA</b>: từ 2 CTCK trở lên, ít nhất 2/3 khuyến nghị tích cực, tiềm năng tăng ≥ 15%. ◐ <b>Tích cực</b>: đa số tích cực và giá còn dưới giá mục tiêu. ○ <b>Trung lập</b> hoặc <b>Đã vượt giá MT</b>: các trường hợp còn lại.</li>
+      <li>Nút <b>Kỹ thuật + Cơ bản</b>: mã vừa Đồng thuận MUA vừa đạt từ 50 điểm kỹ thuật, thanh khoản đủ.</li>
+      <li>Lưu ý: giá mục tiêu có thể đã cũ (lập trước khi có tin mới, hoặc trước ngày chia cổ tức/thưởng cổ phiếu). Nên mở báo cáo gốc để đọc lập luận.</li>
+    </ul>
     <p><b>Danh sách mã:</b> VN30 và HNX30 là rổ chỉ số chính thức của HOSE và HNX, tự cập nhật. UPCoM không có rổ chỉ số tương tự, nên trang lấy 30 mã có vốn hóa lớn nhất trên UPCoM, không xét thanh khoản.</p>
-    <div class="disc"><b>Miễn trừ trách nhiệm:</b> Trang này tự động tính các chỉ báo kỹ thuật từ dữ liệu giá công khai (nguồn: VPS; xếp hạng vốn hóa UPCoM: Vietcap). Kết quả chỉ mang tính tham khảo, không phải khuyến nghị mua/bán, không đảm bảo lợi nhuận. Dữ liệu có thể chậm hoặc sai sót. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.</div>
+    <div class="disc"><b>Miễn trừ trách nhiệm:</b> Trang này tự động tính các chỉ báo kỹ thuật từ dữ liệu giá công khai (nguồn: VPS; xếp hạng vốn hóa UPCoM: Vietcap). Khuyến nghị và giá mục tiêu là của các CTCK phát hành báo cáo, được tổng hợp tự động (nguồn: Simplize, CafeF); trang này không tự định giá doanh nghiệp. Kết quả chỉ mang tính tham khảo, không phải khuyến nghị mua/bán, không đảm bảo lợi nhuận. Dữ liệu có thể chậm hoặc sai sót. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.</div>
   </div>
 </div>
 
@@ -170,13 +188,13 @@ h3{font-size:15px;margin:0 0 6px}
       <div><h3>Lý do chấm điểm</h3><ul class="checks" id="dChecks"></ul></div>
       <div><h3>Mức giá tham khảo</h3><div class="lv" id="dLevels"></div><p class="note" id="dNote"></p></div>
     </div>
+    <div style="margin-top:14px"><h3>Báo cáo phân tích của CTCK (6 tháng gần nhất)</h3><div id="dReports"></div></div>
   </div>
 </dialog>
 
 <script>
 const API='https://histdatafeed.vps.com.vn/tradingview/history';
 const VPS_LIST='https://bgapidatafeed.vps.com.vn/getlistckindex/';
-const VC_SCREEN='https://iq.vietcap.com.vn/api/iq-insight-service/v1/screening/paging';
 const GROUPS={
   VN30:{index:'VN30',indexName:'Chỉ số VN30',ex:'HOSE',
     fallback:["ACB","BID","BSR","CTG","FPT","GAS","GVR","HDB","HPG","LPB","MBB","MCH","MSN","MWG","SAB","SHB","SSB","SSI","STB","TCB","TCX","VCB","VHM","VIB","VIC","VJC","VNM","VPB","VPL","VRE"],
@@ -193,11 +211,12 @@ const GROUPS={
 let cur='VN30',cache={};
 let rows=[],market=null,filter='all',sortK='score',sortDir=-1,includeLive=false,raw={},liveInfo=null;
 async function vpsList(k){const r=await fetch(VPS_LIST+k);const j=await r.json();if(!Array.isArray(j)||j.length<20)throw 0;return j}
+// Xếp hạng vốn hóa UPCoM: lấy qua máy chủ của trang (/api/upcom), máy chủ gọi sang Vietcap
 async function upcomList(){
-  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),8000);
-  const r=await fetch(VC_SCREEN,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-    body:JSON.stringify({page:0,pageSize:30,sortFields:['marketCap'],sortOrders:['DESC'],filter:[{name:'exchange',conditionOptions:[{type:'value',value:'upcom'}]}]})});
-  clearTimeout(tm);const j=await r.json();const l=j.data.content.map(x=>x.ticker);if(l.length<20)throw 0;return l}
+  if(!location.protocol.startsWith('http'))throw 0;
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),10000);
+  const r=await fetch('/api/upcom',{credentials:'same-origin',signal:ctl.signal});
+  clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json();const l=j.map(x=>x.sym);if(l.length<20)throw 0;return l}
 
 const $=id=>document.getElementById(id);
 const vnd=p=>p==null||isNaN(p)?'—':Math.round(p*1000).toLocaleString('vi-VN');
@@ -290,6 +309,62 @@ function showLv(r){return !r.illiquid&&(r.score>=50||r.tags.includes('oversold')
 function rating(r){return r.illiquid?'⚠ Thanh khoản thấp':r.score>=70?'★ Đáng chú ý':r.score>=50?'◐ Theo dõi':'○ Chưa có tín hiệu'}
 const isHot=r=>!r.err&&!r.illiquid&&r.score>=70;
 
+// ---------- Phân tích cơ bản: đồng thuận CTCK ----------
+const REC_POS=['MUA','MUA MẠNH','KHẢ QUAN','KHÁ QUAN','TĂNG TỶ TRỌNG','OUTPERFORM','TÍCH CỰC','TÍCH LŨY','OVERWEIGHT','BUY','STRONG BUY','ADD','ACCUMULATE','KHẢ QUAN DÀI HẠN','MUA DÀI HẠN'];
+const REC_NEG=['BÁN','KÉM KHẢ QUAN','GIẢM TỶ TRỌNG','UNDERPERFORM','SELL','UNDERWEIGHT','REDUCE','TIÊU CỰC','BÁN MẠNH'];
+const REC_NEU=['NẮM GIỮ','TRUNG LẬP','THEO DÕI','HOLD','NEUTRAL','PHÙ HỢP THỊ TRƯỜNG','MARKET PERFORM','MARKET-PERFORM'];
+REC_POS.push('MUA TÍCH LŨY');
+// Quy tên CTCK về một mã chung để không tính trùng giữa Simplize và CafeF (vd SSV = Shinhan)
+const FIRM_ALIAS={SSV:'SHINHAN',SHINHAN:'SHINHAN',MAS:'MIRAE',MIRAE:'MIRAE',VCSC:'VIETCAP',VCI:'VIETCAP',VIETCAP:'VIETCAP',HCM:'HSC',HSC:'HSC',
+  VND:'VNDIRECT',VNDIRECT:'VNDIRECT',VDSC:'RONGVIET',VDS:'RONGVIET',BSC:'BSC',BSI:'BSC',MBKE:'MAYBANK',MSVN:'MAYBANK',MAYBANK:'MAYBANK',
+  YSVN:'YUANTA',YUANTA:'YUANTA',AGR:'AGRISECO',AGRISECO:'AGRISECO',BVS:'BVSC',BVSC:'BVSC',KBS:'KBSV',KBSV:'KBSV'};
+const FIRM_RE=[[/shinhan/i,'SHINHAN'],[/mirae/i,'MIRAE'],[/vietcap|bản việt/i,'VIETCAP'],[/vndirect/i,'VNDIRECT'],[/rồng việt/i,'RONGVIET'],
+  [/maybank/i,'MAYBANK'],[/yuanta/i,'YUANTA'],[/kb việt nam/i,'KBSV'],[/thành phố hồ chí minh/i,'HSC'],[/bảo việt/i,'BVSC'],[/agribank|agriseco/i,'AGRISECO']];
+function firmKey(src,full){const s=String(src||'').trim().toUpperCase().replace(/\s+/g,'');if(FIRM_ALIAS[s])return FIRM_ALIAS[s];
+  for(const [re,k] of FIRM_RE)if(re.test(full||'')||re.test(src||''))return k;return s||'?'}
+// Gộp báo cáo CafeF vào danh sách Simplize (bỏ báo cáo trùng: cùng CTCK, ngày lệch ≤ 4 ngày)
+function mergeReps(simp,cf){
+  if(simp==null&&!(cf&&cf.length))return simp;
+  const out=[...(simp||[])];
+  for(const x of cf||[]){const k=firmKey(x.src,x.srcFull);
+    if(!out.some(y=>firmKey(y.src,y.srcFull)===k&&Math.abs(toTime(y.d)-toTime(x.d))<=4*86400e3))out.push({...x,from:'CafeF'})}
+  return out}
+let cafefData=null,cafefP=null;
+function getCafef(){
+  if(!cafefP)cafefP=fetch('/api/cafef',{credentials:'same-origin'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{cafefData=Array.isArray(d)?d:[];return cafefData});
+  return cafefP}
+function recClass(s){s=String(s||'').trim().toUpperCase();if(REC_POS.includes(s))return 1;if(REC_NEG.includes(s))return -1;if(REC_NEU.includes(s))return 0;return null}
+const toTime=d=>{const [a,b,c]=String(d).split('/').map(Number);return Date.UTC(c,b-1,a)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FUND={buy:{t:'★ Đồng thuận MUA',k:3},pos:{t:'◐ Tích cực',k:2},neu:{t:'○ Trung lập',k:1},over:{t:'○ Đã vượt giá MT',k:1},
+  none:{t:'Chưa có báo cáo',k:0},loading:{t:'Đang tải…',k:-1},error:{t:'—',k:-1},local:{t:'—',k:-1}};
+function fundOf(reps,price){
+  if(reps===undefined)return {state:'loading'};
+  if(reps===null)return {state:'error'};
+  const sorted=[...reps].sort((a,b)=>toTime(b.d)-toTime(a.d));
+  const seen=new Set(),firms=[];
+  for(const x of sorted){const c=recClass(x.rec);if(c===null&&!x.tp)continue;const fk=firmKey(x.src,x.srcFull);if(seen.has(fk))continue;seen.add(fk);firms.push({...x,c})}
+  if(!firms.length)return {state:'none',reps:sorted,n:0};
+  const pos=firms.filter(f=>f.c===1).length,neu=firms.filter(f=>f.c===0).length,neg=firms.filter(f=>f.c===-1).length,cls=pos+neu+neg;
+  const tps=firms.filter(f=>f.tp).map(f=>f.tp/1000);
+  const tpAvg=tps.length?tps.reduce((a,x)=>a+x,0)/tps.length:null;
+  const upside=tpAvg?tpAvg/price-1:null;
+  let state='neu';
+  if(firms.length>=2&&cls&&pos/cls>=2/3&&upside!=null&&upside>=0.15)state='buy';
+  else if(upside!=null&&upside<=0)state='over';
+  else if(cls&&pos>neu+neg&&(upside==null||upside>0))state='pos';
+  return {state,reps:sorted,firms,n:firms.length,pos,neu,neg,tpAvg,upside};
+}
+async function loadReports(g){
+  const C=cache[g];
+  if(!location.protocol.startsWith('http')){C.reports={};C.repLocal=true;if(g===cur)recompute();return}
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);
+    const [r]=await Promise.all([fetch('/api/reports?syms='+C.syms.join(','),{credentials:'same-origin',signal:ctl.signal}),getCafef()]);clearTimeout(tm);
+    if(!r.ok)throw 0;C.reports=await r.json()}
+  catch(e){C.reports={};C.repErr=true;await getCafef()}
+  if(g===cur)recompute();
+}
+
 function spark(c){const d=c.slice(-60),mn=Math.min(...d),mx=Math.max(...d),W=90,H=24;
   const pts=d.map((x,i)=>(i*(W/(d.length-1))).toFixed(1)+','+(H-2-(x-mn)/(mx-mn||1)*(H-4)).toFixed(1)).join(' ');
   return `<svg width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
@@ -298,6 +373,8 @@ function render(){
   const q=$('q').value.trim().toUpperCase();
   let list=rows.filter(r=>!r.err&&(!q||r.sym.includes(q)));
   if(filter==='hot')list=list.filter(isHot);
+  else if(filter==='fund')list=list.filter(r=>r.fund.state==='buy');
+  else if(filter==='both')list=list.filter(r=>r.fund.state==='buy'&&!r.illiquid&&r.score>=50);
   else if(filter!=='all')list=list.filter(r=>r.tags.includes(filter));
   list.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir});
   const errs=rows.filter(r=>r.err);
@@ -307,6 +384,9 @@ function render(){
     <td class="${r.chg>0?'up':r.chg<0?'down':''}">${r.chg>0?'▲':r.chg<0?'▼':''} ${pct(r.chg)}</td>
     <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b> <span class="rate muted">${rating(r)}</span></span></td>
     <td class="l">${r.tags.filter(t=>t!=='illiquid').map(t=>`<span class="tag">${TAGNAME[t]}</span>`).join('')||'<span class="muted">—</span>'}</td>
+    <td class="l">${r.fund.state==='buy'||r.fund.state==='pos'?'<b>'+FUND[r.fund.state].t+'</b>':'<span class="muted">'+FUND[r.fund.state].t+'</span>'}${r.fund.n?` <span class="muted">· ${r.fund.n} CTCK</span>`:''}</td>
+    <td>${r.fund.tpAvg?vnd(r.fund.tpAvg):'—'}</td>
+    <td class="${r.fund.upside>0?'up':r.fund.upside<0?'down':''}">${r.fund.upside!=null?pct(r.fund.upside):'—'}</td>
     <td>${num(r.rsi)}</td>
     <td>${num(r.volRatio,2)}</td>
     <td>${num(r.val20,r.val20<10?1:0)}</td>
@@ -314,8 +394,8 @@ function render(){
     <td>${show?vnd(r.sl):'—'}</td>
     <td>${show?vnd(r.tp):'—'}</td>
     <td class="l">${spark(r.full.c)}</td></tr>`}).join('');
-  if(!list.length)html=`<tr><td colspan="12" class="msg">Không có mã nào khớp bộ lọc.</td></tr>`;
-  if(errs.length)html+=`<tr><td colspan="12" class="l muted" style="font-size:13px;white-space:normal">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
+  if(!list.length)html=`<tr><td colspan="15" class="msg">Không có mã nào khớp bộ lọc.</td></tr>`;
+  if(errs.length)html+=`<tr><td colspan="15" class="l muted" style="font-size:13px;white-space:normal">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
   $('tbody').innerHTML=html;
   document.querySelectorAll('th[data-k]').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'');if(th.dataset.k===sortK)th.textContent+=sortDir<0?' ▼':' ▲'});
 }
@@ -328,6 +408,7 @@ function renderMarket(){
     <span class="${m.chg>0?'up':'down'}"> ${m.chg>0?'▲':'▼'} ${pct(m.chg)}</span></div>
     <div><div class="sub">Xu hướng thị trường</div><b>${m.aboveMA50?'✓ Trên MA50 – thuận lợi':'✗ Dưới MA50 – thận trọng'}</b> <span class="muted">(MA50: ${m.ma50.toLocaleString('vi-VN',{maximumFractionDigits:0})})</span></div>
     <div><div class="sub">Số mã đáng chú ý (≥ 70 điểm)</div><b>${rows.filter(isHot).length}</b> / ${rows.filter(r=>!r.err).length}</div>
+    <div><div class="sub">Đồng thuận MUA (CTCK)</div><b>${cache[cur].reports&&!cache[cur].repLocal?rows.filter(r=>!r.err&&r.fund.state==='buy').length:'—'}</b></div>
     <div><div class="sub">Cập nhật lúc</div>${cache[cur].time.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} ${cache[cur].time.toLocaleDateString('vi-VN')}</div>`;
   if(liveInfo){
     $('liveNote').innerHTML=`<label class="live"><input type="checkbox" id="liveChk" ${includeLive?'checked':''}> Phiên hôm nay đang giao dịch. ${includeLive?'Đang tính cả giá trong phiên (khối lượng chưa đủ phiên).':'Tín hiệu đang tính theo phiên đã đóng cửa '+liveInfo+'. Tích để tính cả phiên đang chạy.'}</label>`;
@@ -342,16 +423,23 @@ function recompute(){
     const i=bb.c.length-1,ma=smaArr(bb.c,50)[i];
     market={last:b.c[b.c.length-1],chg:b.c[b.c.length-1]/b.c[b.c.length-2]-1,ma50:ma,aboveMA50:bb.c[i]>ma};}
   rows=C.syms.map(s=>raw[s] instanceof Error?{sym:s,err:true,msg:raw[s].message||'lỗi tải'}:analyze(s,raw[s]));
+  rows.forEach(r=>{if(r.err)return;
+    r.fund=C.repLocal?{state:'local'}:!C.reports?{state:'loading'}:
+      fundOf(mergeReps(C.repErr||C.reports[r.sym]===undefined?null:C.reports[r.sym],(cafefData||[]).filter(x=>x.sym===r.sym)),r.price);
+    r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9});
   const any=rows.find(r=>!r.err&&r.live);
   liveInfo=any?ddmm(any.full.t[any.full.t.length-2]):null;
-  $('listNote').textContent=C.note;
+  $('listNote').textContent=C.note+(C.repLocal?' Dữ liệu báo cáo CTCK chỉ có khi mở trang trên web.':C.repErr?' Chưa tải được dữ liệu báo cáo CTCK, bấm "Cập nhật giá" để thử lại.':'');
   renderMarket();render();
+  // cửa sổ chi tiết đang mở thì cập nhật phần báo cáo CTCK
+  if($('dlg').open&&openSym){const r=rows.find(x=>x.sym===openSym);if(r&&!r.err)$('dReports').innerHTML=reportsHtml(r)}
 }
 
 async function load(force){
   const g=cur,G=GROUPS[g];
   if(cache[g]&&!force){recompute();return}
-  $('reload').disabled=true;$('tbody').innerHTML='<tr><td colspan="12" class="msg">Đang tải dữ liệu…</td></tr>';
+  if(force)cafefP=null;
+  $('reload').disabled=true;$('tbody').innerHTML='<tr><td colspan="15" class="msg">Đang tải dữ liệu…</td></tr>';
   $('market').innerHTML=`<span class="muted">Đang tải ${G.indexName}…</span>`;$('liveNote').innerHTML='';
   let syms=G.fallback,note=G.fbNote||G.autoNote;
   try{syms=await G.list();note=G.autoNote}catch(e){}
@@ -364,11 +452,12 @@ async function load(force){
   $('reload').disabled=false;
   if(g!==cur)return; // người dùng đã chuyển tab
   if(Object.values(rw).every(v=>v instanceof Error)){
-    $('tbody').innerHTML='<tr><td colspan="12" class="msg">Không kết nối được nguồn dữ liệu. Vui lòng thử lại sau.</td></tr>';
+    $('tbody').innerHTML='<tr><td colspan="15" class="msg">Không kết nối được nguồn dữ liệu. Vui lòng thử lại sau.</td></tr>';
     $('market').innerHTML='';return;
   }
-  cache[g]={raw:rw,index,syms,note,time:new Date()};
+  cache[g]={raw:rw,index,syms,note,time:new Date(),reports:null};
   recompute();
+  loadReports(g);
 }
 
 function switchTab(g){
@@ -415,8 +504,25 @@ function chart(r){
   hit.addEventListener('mouseleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden')});
 }
 
+function reportsHtml(r){
+  const f=r.fund;
+  if(f.state==='local')return '<p class="muted">Dữ liệu báo cáo CTCK chỉ có khi mở trang trên web.</p>';
+  if(f.state==='loading')return '<p class="muted">Đang tải dữ liệu báo cáo…</p>';
+  if(f.state==='error')return '<p class="muted">Chưa tải được dữ liệu báo cáo.</p>';
+  if(!f.reps||!f.reps.length)return '<p class="muted">Chưa có báo cáo phân tích nào trong 6 tháng gần nhất.</p>';
+  let h='';
+  if(f.n)h+=`<p style="font-size:14px;margin:0 0 6px"><b>${FUND[f.state].t}</b> · ${f.n} CTCK: ${f.pos} tích cực, ${f.neu} trung lập, ${f.neg} tiêu cực${f.tpAvg?` · Giá MT bình quân <b>${vnd(f.tpAvg)}</b> (${pct(f.upside)} so với giá hiện tại)`:''}.</p>`;
+  const counted=new Set((f.firms||[]).map(x=>x.src+'|'+x.d+'|'+x.title));
+  h+=`<div class="tablewrap" style="margin-top:4px"><table class="reps"><thead><tr><th class="l">Ngày</th><th class="l">CTCK</th><th class="l">Khuyến nghị</th><th>Giá mục tiêu</th><th>So với giá hiện tại</th><th class="l">Báo cáo</th></tr></thead><tbody>`+
+    f.reps.map(x=>{const c=counted.has(x.src+'|'+x.d+'|'+x.title);return `<tr${c?'':' class="muted"'}><td class="l">${esc(x.d)}</td><td class="l">${c?'<b>'+esc(x.src)+'</b>':esc(x.src)}${x.from?' <span class="tag">CafeF</span>':''}</td><td class="l">${esc(x.rec||'—')}</td><td>${x.tp?vnd(x.tp/1000):'—'}</td><td>${x.tp?pct(x.tp/1000/r.price-1):'—'}</td>
+      <td class="l" style="white-space:normal;min-width:220px">${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</td></tr>`}).join('')+
+    `</tbody></table></div><p class="note">CTCK in đậm: báo cáo mới nhất của CTCK đó, được dùng để tính đồng thuận. Nguồn tổng hợp: Simplize và CafeF (nhãn CafeF; khuyến nghị/giá mục tiêu đọc tự động từ tóm tắt, nên mở báo cáo để kiểm tra).</p>`;
+  return h;
+}
+
+let openSym=null;
 function openDetail(sym){
-  const r=rows.find(x=>x.sym===sym);if(!r)return;
+  const r=rows.find(x=>x.sym===sym);if(!r||r.err)return;openSym=sym;
   $('dTitle').textContent=`${r.sym} · ${r.score} điểm · ${rating(r)}`;
   $('dSub').textContent=`Sàn ${GROUPS[cur].ex} · Giá ${vnd(r.price)} (${pct(r.chg)}) · GTGD TB20: ${num(r.val20,1)} tỷ/phiên. Tín hiệu tính theo phiên ${ddmm(r.dateUsed)}${r.live&&includeLive?' (đang giao dịch)':''}.`;
   $('dChecks').innerHTML=r.checks.map(x=>`<li><span>${x.pts>0?'✓':'✗'} ${x.label}</span><b>${x.pts}/${x.max}</b></li>`).join('')+`<li><span><b>Tổng</b></span><b>${r.score}/100</b></li>`;
@@ -427,6 +533,7 @@ function openDetail(sym){
     <span>Mục tiêu</span><b>${vnd(r.tp)} (${pct(r.tp/r.closeUsed-1)})</b>
     <span>ATR 14</span><b>${vnd(r.atr)}</b>`:'<span class="muted">Dưới 50 điểm – chưa đủ tín hiệu để gợi ý mức giá.</span>';
   $('dNote').textContent=r.tags.includes('oversold')?'Bắt đáy là kiểu giao dịch ngược xu hướng, rủi ro cao hơn: nên giải ngân nhỏ và tuân thủ cắt lỗ.':r.tags.includes('hot')?'RSI cao: giá đã tăng nóng, có thể chờ nhịp điều chỉnh về vùng mua.':'Mức giá chỉ là tham khảo theo công thức, hãy kết hợp phân tích cơ bản và tin tức.';
+  $('dReports').innerHTML=reportsHtml(r);
   $('dlg').showModal();chart(r);
 }
 
@@ -440,6 +547,9 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.d
 $('reload').onclick=()=>load(true);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&b.dataset.g!==cur){$('q').value='';switchTab(b.dataset.g)}});
 (async()=>{
+  // giữ lại mã đang xem sau khi đăng nhập
+  const sh=sessionStorage.getItem('h');if(sh){sessionStorage.removeItem('h');if(!location.hash)history.replaceState(null,'',sh)}
+  if(document.body.dataset.auth)$('logout').hidden=false;   // chỉ hiện khi trang có mật khẩu
   // link dạng #VIC (VN30), #HNX30/CEO hoặc #UPCOM/ACV
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
   let g='VN30',s=h;if(h.includes('/'))[g,s]=h.split('/');
