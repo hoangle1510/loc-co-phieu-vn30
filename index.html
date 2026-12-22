@@ -100,6 +100,7 @@ td.sym{font-weight:800;font-size:14.5px}
 tbody tr{cursor:pointer}
 tbody tr:hover td{background:var(--surface2)}
 .ex{font-size:11px;font-weight:700;color:var(--ink2);background:var(--chip);border-radius:6px;padding:2px 6px}
+.ex.vn30{color:var(--accent);background:var(--accentSoft);margin-left:4px}
 .score{display:inline-flex;align-items:center;gap:7px}
 .bar{width:54px;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--s1);border-radius:3px}
@@ -148,15 +149,15 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <div class="logo" aria-hidden="true">↗</div>
       <div>
         <h1>Lọc cổ phiếu – Tín hiệu trading</h1>
-        <div class="sub">90 mã lớn của HOSE, HNX, UPCoM · chấm điểm kỹ thuật + đồng thuận CTCK · chỉ để tham khảo, không phải khuyến nghị đầu tư</div>
+        <div class="sub">160 mã: VN100 (HOSE), HNX30, UPCoM 30 · chấm điểm kỹ thuật + đồng thuận CTCK · chỉ để tham khảo, không phải khuyến nghị đầu tư</div>
       </div>
     </div>
     <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button class="btn-primary" id="reload">↻ Cập nhật giá</button></div>
   </header>
 
   <div class="seg" id="tabs" role="tablist">
-    <button role="tab" data-g="ALL" class="on">Tất cả<small>90 mã</small></button>
-    <button role="tab" data-g="VN30">VN30<small>HOSE</small></button>
+    <button role="tab" data-g="ALL" class="on">Tất cả<small>160 mã</small></button>
+    <button role="tab" data-g="VN100">VN100<small>HOSE</small></button>
     <button role="tab" data-g="HNX30">HNX30<small>HNX</small></button>
     <button role="tab" data-g="UPCOM">UPCoM 30<small>vốn hóa lớn</small></button>
   </div>
@@ -224,7 +225,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
           <h3>3. Động lượng RSI(14) – 20 điểm</h3>
           <ul><li>RSI 50–70 (khỏe): 20 · 70–80: 10 · trên 80 (quá mua): 0</li><li>RSI 40–50: 8 · 30–40: 4</li><li>Vừa xuống dưới 30 và đang hồi lên (bắt đáy): 15</li></ul>
           <h3>4. Thị trường – 10 điểm</h3>
-          <ul><li>Chỉ số của sàn nằm trên MA50: 10 (mã HOSE so với VN30, mã HNX so với HNX30, mã UPCoM so với UPCoM-Index)</li></ul>
+          <ul><li>Chỉ số của sàn nằm trên MA50: 10 (mã HOSE so với VN100, mã HNX so với HNX30, mã UPCoM so với UPCoM-Index)</li></ul>
           <p><b>Xếp loại:</b> <span class="star">★</span> Đáng chú ý (≥ 70) · ◐ Theo dõi (50–69) · ○ Chưa có tín hiệu (&lt; 50).</p>
         </div>
         <div>
@@ -239,7 +240,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
             <li>Giá mục tiêu có thể đã cũ; nên mở báo cáo gốc để đọc lập luận.</li>
           </ul>
           <h3>Danh sách mã</h3>
-          <ul><li>VN30, HNX30: rổ chỉ số chính thức, tự cập nhật. UPCoM: 30 mã vốn hóa lớn nhất (không xét thanh khoản).</li></ul>
+          <ul><li>VN100, HNX30: rổ chỉ số chính thức, tự cập nhật (nhãn <span class="ex vn30">VN30</span> đánh dấu mã thuộc rổ VN30, vốn hóa lớn nhất). UPCoM: 30 mã vốn hóa lớn nhất (không xét thanh khoản).</li></ul>
         </div>
       </div>
     </div>
@@ -267,11 +268,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script>
 const API='https://histdatafeed.vps.com.vn/tradingview/history';
 const VPS_LIST='https://bgapidatafeed.vps.com.vn/getlistckindex/';
-const ORDER=['VN30','HNX30','UPCOM'];
+const ORDER=['VN100','HNX30','UPCOM'];
+// Rổ VN30 (dự phòng) – chỉ dùng để gắn nhãn "VN30" cho các mã trong VN100
+const VN30_FB=["ACB","BID","BSR","CTG","FPT","GAS","GVR","HDB","HPG","LPB","MBB","MCH","MSN","MWG","SAB","SHB","SSB","SSI","STB","TCB","TCX","VCB","VHM","VIB","VIC","VJC","VNM","VPB","VPL","VRE"];
+let VN30SET=new Set(VN30_FB);
 const GROUPS={
-  VN30:{name:'VN30',index:'VN30',indexName:'Chỉ số VN30',ex:'HOSE',lim:0.07,
-    fallback:["ACB","BID","BSR","CTG","FPT","GAS","GVR","HDB","HPG","LPB","MBB","MCH","MSN","MWG","SAB","SHB","SSB","SSI","STB","TCB","TCX","VCB","VHM","VIB","VIC","VJC","VNM","VPB","VPL","VRE"],
-    list:()=>vpsList('VN30'),autoNote:'Rổ VN30 lấy tự động từ VPS.'},
+  VN100:{name:'VN100',index:'VN100',indexName:'Chỉ số VN100',ex:'HOSE',lim:0.07,
+    // Rổ VN100 ngày 22/12/2026 (dự phòng khi không lấy được rổ mới)
+    fallback:"ACB,ANV,BAF,BID,BMP,BSI,BSR,BVH,BWE,CII,CMG,CTD,CTG,CTR,CTS,DBC,DCM,DGW,DIG,DPM,DSE,DXG,EIB,EVF,FPT,FRT,FTS,GAS,GEE,GEX,GMD,GVR,HAG,HAH,HCM,HDB,HDG,HHV,HPG,HSG,HT1,KBC,KDC,KDH,KOS,LPB,MBB,MCH,MSB,MSN,MWG,NAB,NKG,NLG,NT2,NVL,OCB,PAN,PC1,PDR,PHR,PLX,PNJ,POW,PVD,PVT,REE,SAB,SBT,SHB,SIP,SJS,SSB,SSI,STB,TAL,TCB,TCH,TCX,TPB,VCB,VCG,VCI,VCK,VGC,VHC,VHM,VIB,VIC,VIX,VJC,VND,VNM,VPB,VPI,VPL,VPX,VRE,VSC,VTP".split(','),
+    list:vn100List,autoNote:'Rổ VN100 lấy tự động (Vietcap/SSI).',
+    fbNote:'VN100: dùng rổ ngày 22/12/2026 (không lấy được rổ mới).'},
   HNX30:{name:'HNX30',index:'HNX30',indexName:'Chỉ số HNX30',ex:'HNX',lim:0.10,
     fallback:["BVS","CAP","CEO","DP3","DTD","DVM","DXP","HUT","IDC","IDV","L14","L18","LAS","LHC","MBS","NDN","NTP","PLC","PSD","PVB","PVC","PVS","SHS","SLS","TMB","TNG","TVD","VC3","VCS","VFS"],
     list:()=>vpsList('HNX30'),autoNote:'Rổ HNX30 lấy tự động từ VPS.'},
@@ -289,6 +295,13 @@ async function upcomList(){
   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),10000);
   const r=await fetch('/api/upcom',{credentials:'same-origin',signal:ctl.signal});
   clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json();const l=j.map(x=>x.sym);if(l.length<20)throw 0;return l}
+// Rổ VN100: lấy qua máy chủ (/api/vn100 → Vietcap, dự phòng SSI); đồng thời lấy rổ VN30 từ VPS để gắn nhãn
+async function vn100List(){
+  vpsList('VN30').then(l=>{VN30SET=new Set(l);recompute()}).catch(()=>{});
+  if(!location.protocol.startsWith('http'))throw 0;
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),10000);
+  const r=await fetch('/api/vn100',{credentials:'same-origin',signal:ctl.signal});
+  clearTimeout(tm);if(!r.ok)throw 0;const l=await r.json();if(!Array.isArray(l)||l.length<90)throw 0;return l}
 
 const $=id=>document.getElementById(id);
 const vnd=p=>p==null||isNaN(p)?'—':Math.round(p*1000).toLocaleString('vi-VN');
@@ -436,21 +449,27 @@ function fundOf(reps,price){
   for(const x of sorted){const c=recClass(x.rec);if(c===null&&!x.tp)continue;const fk=firmKey(x.src,x.srcFull);if(seen.has(fk))continue;seen.add(fk);firms.push({...x,c})}
   if(!firms.length)return {state:'none',reps:sorted,n:0};
   const pos=firms.filter(f=>f.c===1).length,neu=firms.filter(f=>f.c===0).length,neg=firms.filter(f=>f.c===-1).length,cls=pos+neu+neg;
-  const tps=firms.filter(f=>f.tp).map(f=>f.tp/1000);
+  // bỏ giá mục tiêu lệch quá xa (thường do giá đã điều chỉnh sau chia cổ phiếu, báo cáo cũ chưa điều chỉnh)
+  const tpOk=f=>f.tp&&f.tp/1000/price<=3&&f.tp/1000/price>=0.4;
+  const tps=firms.filter(tpOk).map(f=>f.tp/1000);
+  const tpOut=firms.filter(f=>f.tp&&!tpOk(f)).length;
   const tpAvg=tps.length?tps.reduce((a,x)=>a+x,0)/tps.length:null;
   const upside=tpAvg?tpAvg/price-1:null;
   let state='neu';
   if(firms.length>=2&&cls&&pos/cls>=2/3&&upside!=null&&upside>=0.15)state='buy';
   else if(upside!=null&&upside<=0)state='over';
   else if(cls&&pos>neu+neg&&(upside==null||upside>0))state='pos';
-  return {state,reps:sorted,firms,n:firms.length,pos,neu,neg,tpAvg,upside};
+  return {state,reps:sorted,firms,n:firms.length,pos,neu,neg,tpAvg,upside,tpOut};
 }
 async function loadReports(g){
   const D=data[g];
   if(!location.protocol.startsWith('http')){D.reports={};D.repLocal=true;recompute();return}
   try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);
-    const [r]=await Promise.all([fetch('/api/reports?syms='+D.syms.join(','),{credentials:'same-origin',signal:ctl.signal}),getCafef()]);clearTimeout(tm);
-    if(!r.ok)throw 0;D.reports=await r.json()}
+    // máy chủ nhận tối đa 40 mã mỗi lần → chia nhỏ (VN100 = 3 lần)
+    const parts=[];for(let k=0;k<D.syms.length;k+=34)parts.push(D.syms.slice(k,k+34));
+    const res=await Promise.all([...parts.map(p=>fetch('/api/reports?syms='+p.join(','),{credentials:'same-origin',signal:ctl.signal})
+      .then(r=>{if(!r.ok)throw 0;return r.json()})),getCafef()]);clearTimeout(tm);
+    res.pop();D.reports=Object.assign({},...res)}
   catch(e){D.reports={};D.repErr=true;await getCafef()}
   recompute();
 }
@@ -539,7 +558,7 @@ function render(){
     const fundCell=f.state==='buy'?`<span class="fund-buy"><span class="star">★</span> ${FUND.buy.t}</span>`:f.state==='pos'?`<b>${FUND.pos.t}</b>`:`<span class="muted">${FUND[f.state].t}</span>`;
     return `<tr data-s="${r.sym}">
     <td class="l sym ${pc}">${r.sym}</td>
-    <td class="l"><span class="ex">${r.ex}</span></td>
+    <td class="l"><span class="ex">${r.ex}</span>${r.g==='VN100'&&VN30SET.has(r.sym)?'<span class="ex vn30">VN30</span>':''}</td>
     <td class="${pc}">${vnd(r.price)}</td>
     <td class="${pc}">${arrow(pc)} ${pct(r.chg)}</td>
     <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b><span class="small muted">${rating(r)}</span></span></td>
@@ -574,7 +593,7 @@ async function loadGroup(g){
   async function worker(){while(idx<queue.length){const s=queue[idx++];
     try{const d=await getHist(s==='#INDEX'?G.index:s);if(s==='#INDEX')index=d;else rw[s]=d}
     catch(e){if(s!=='#INDEX')rw[s]=e}}}
-  await Promise.all(Array.from({length:5},worker));
+  await Promise.all(Array.from({length:syms.length>50?8:5},worker));
   if(Object.values(rw).every(v=>v instanceof Error))data[g]={raw:rw,index,syms,note:G.name+': không kết nối được nguồn dữ liệu.',reports:{}};
   else data[g]={raw:rw,index,syms,note,reports:null};
   recompute();
@@ -640,7 +659,7 @@ function reportsHtml(r){
   if(f.state==='error')return '<p class="muted">Chưa tải được dữ liệu báo cáo.</p>';
   if(!f.reps||!f.reps.length)return '<p class="muted">Chưa có báo cáo phân tích nào trong 6 tháng gần nhất.</p>';
   let h='';
-  if(f.n)h+=`<p style="font-size:13.5px;margin:0 0 6px"><b>${f.state==='buy'?'★ ':''}${FUND[f.state].t}</b> · ${f.n} CTCK: ${f.pos} tích cực, ${f.neu} trung lập, ${f.neg} tiêu cực${f.tpAvg?` · Giá MT bình quân <b>${vnd(f.tpAvg)}</b> (${pct(f.upside)} so với giá hiện tại)`:''}.</p>`;
+  if(f.n)h+=`<p style="font-size:13.5px;margin:0 0 6px"><b>${f.state==='buy'?'★ ':''}${FUND[f.state].t}</b> · ${f.n} CTCK: ${f.pos} tích cực, ${f.neu} trung lập, ${f.neg} tiêu cực${f.tpAvg?` · Giá MT bình quân <b>${vnd(f.tpAvg)}</b> (${pct(f.upside)} so với giá hiện tại)`:''}.${f.tpOut?` <span class="muted">Bỏ ${f.tpOut} giá mục tiêu lệch quá xa giá hiện tại (có thể do cổ phiếu đã chia tách/thưởng sau ngày báo cáo).</span>`:''}</p>`;
   const counted=new Set((f.firms||[]).map(x=>x.src+'|'+x.d+'|'+x.title));
   h+=`<div class="tablewrap" style="margin-top:4px"><table class="reps"><thead><tr><th class="l">Ngày</th><th class="l">CTCK</th><th class="l">Khuyến nghị</th><th>Giá mục tiêu</th><th>So với giá hiện tại</th><th class="l">Báo cáo</th></tr></thead><tbody>`+
     f.reps.map(x=>{const c=counted.has(x.src+'|'+x.d+'|'+x.title);return `<tr${c?'':' class="muted"'} style="cursor:default"><td class="l">${esc(x.d)}</td><td class="l">${c?'<b>'+esc(x.src)+'</b>':esc(x.src)}${x.from?' <span class="tag cafef">CafeF</span>':''}</td><td class="l">${esc(x.rec||'—')}</td><td>${x.tp?vnd(x.tp/1000):'—'}</td><td>${x.tp?pct(x.tp/1000/r.price-1):'—'}</td>
@@ -687,7 +706,8 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b
   if(document.body.dataset.auth)$('logout').hidden=false;   // chỉ hiện khi trang có mật khẩu
   // link dạng #HPG, #UPCOM, #UPCOM/ABB (link cũ #HNX30/CEO vẫn dùng được)
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
-  let g='ALL',s=h;if(h.includes('/'))[g,s]=h.split('/');else if(GROUPS[h]){g=h;s=''}
+  let g='ALL',s=h;if(h.includes('/'))[g,s]=h.split('/');else if(GROUPS[h]||h==='VN30'){g=h;s=''}
+  if(g==='VN30')g='VN100';   // link cũ dạng #VN30/...
   if(GROUPS[g])setView(g);
   // mở chi tiết ngay khi mã đó tải xong
   if(s){const iv=setInterval(()=>{if(openDetail(s)||Object.keys(data).length===3)clearInterval(iv)},400)}
