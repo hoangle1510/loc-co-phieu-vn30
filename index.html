@@ -621,7 +621,7 @@ function render(){
   const errs=rowsV.filter(r=>r.err);
   const fl=r=>lastPx[r.sym]!=null&&lastPx[r.sym]!==r.price?' flash':'';
   let html=list.map(r=>{const show=showLv(r),pc=pcls(r)+fl(r),f=r.fund;
-    const fundCell=f.state==='buy'?`<span class="fund-buy"><span class="star">★</span> ${FUND.buy.t}</span>`:f.state==='pos'?`<b>${FUND.pos.t}</b>`:`<span class="muted">${FUND[f.state].t}</span>`;
+    const fundCell=f.state==='buy'?`<span class="fund-buy"><span class="star">★</span> MUA</span>`:f.state==='pos'?`<b>${FUND.pos.t}</b>`:`<span class="muted">${FUND[f.state].t}</span>`;
     return `<tr data-s="${r.sym}">
     <td class="l sym ${pc}">${r.sym}</td>
     <td class="l"><span class="ex">${r.ex}</span>${r.g==='VN100'&&VN30SET.has(r.sym)?'<span class="ex vn30">VN30</span>':''}</td>
