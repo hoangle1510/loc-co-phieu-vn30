@@ -108,7 +108,7 @@ tbody tr:hover td{background:var(--surface2)}
 .star{color:var(--star)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:1px 9px;margin-right:4px;background:var(--chip)}
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--ink3))}
-.tag.trend{--dot:var(--s1)}.tag.breakout{--dot:var(--s2)}.tag.oversold{--dot:var(--s3)}.tag.hot{--dot:var(--warn)}.tag.cafef{--dot:var(--s2)}
+.tag.trend{--dot:var(--s1)}.tag.breakout{--dot:var(--s2)}.tag.oversold{--dot:var(--s3)}.tag.macd{--dot:#d63f8c}.tag.hot{--dot:var(--warn)}.tag.cafef{--dot:var(--s2)}
 .fund-buy{font-weight:700}.fund-buy .star{margin-right:2px}
 .msg{padding:34px;text-align:center;color:var(--ink2)}
 .foot{padding:10px 14px;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
@@ -177,6 +177,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <button class="chipbtn" data-f="hot"><span class="star">★</span> Điểm ≥ 70</button>
         <button class="chipbtn" data-f="trend">Xu hướng tăng</button>
         <button class="chipbtn" data-f="breakout">Breakout</button>
+        <button class="chipbtn" data-f="macd">MACD cắt lên</button>
         <button class="chipbtn" data-f="oversold">Bắt đáy</button>
         <span class="lbl" style="margin-left:8px">Cơ bản</span>
         <button class="chipbtn" data-f="fund"><span class="star">★</span> Đồng thuận MUA</button>
@@ -218,13 +219,15 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="in">
       <div class="grid2">
         <div>
-          <h3>1. Xu hướng – 40 điểm</h3>
-          <ul><li>Giá trên đường trung bình 20 phiên (MA20): 10</li><li>Giá trên MA50: 10</li><li>MA20 nằm trên MA50: 10</li><li>MA20 đi lên so với 5 phiên trước: 10</li></ul>
-          <h3>2. Breakout – 30 điểm</h3>
-          <ul><li>Giá đóng cửa vượt đỉnh cao nhất 20 phiên trước: 20 (cách đỉnh dưới 3%: 8)</li><li>Khối lượng ≥ 1,5 lần trung bình 20 phiên: 10 (≥ 1,2 lần: 5)</li></ul>
-          <h3>3. Động lượng RSI(14) – 20 điểm</h3>
-          <ul><li>RSI 50–70 (khỏe): 20 · 70–80: 10 · trên 80 (quá mua): 0</li><li>RSI 40–50: 8 · 30–40: 4</li><li>Vừa xuống dưới 30 và đang hồi lên (bắt đáy): 15</li></ul>
-          <h3>4. Thị trường – 10 điểm</h3>
+          <h3>1. Xu hướng – 35 điểm</h3>
+          <ul><li>Giá trên đường trung bình 20 phiên (MA20): 10</li><li>Giá trên MA50: 10</li><li>MA20 nằm trên MA50: 10</li><li>MA20 đi lên so với 5 phiên trước: 5</li></ul>
+          <h3>2. Breakout – 25 điểm</h3>
+          <ul><li>Giá đóng cửa vượt đỉnh cao nhất 20 phiên trước: 15 (cách đỉnh dưới 3%: 6)</li><li>Khối lượng ≥ 1,5 lần trung bình 20 phiên: 10 (≥ 1,2 lần: 5)</li></ul>
+          <h3>3. Động lượng RSI(14) – 15 điểm</h3>
+          <ul><li>RSI 50–70 (khỏe): 15 · 70–80: 8 · trên 80 (quá mua): 0</li><li>RSI 40–50: 6 · 30–40: 3</li><li>Vừa xuống dưới 30 và đang hồi lên (bắt đáy): 12</li></ul>
+          <h3>4. MACD (12, 26, 9) – 15 điểm</h3>
+          <ul><li>Đường MACD nằm trên đường tín hiệu: 5</li><li>Đường MACD trên mức 0: 5</li><li>MACD vừa cắt lên đường tín hiệu trong 3 phiên gần nhất (nhãn "MACD cắt lên"), hoặc histogram đang tăng: 5</li></ul>
+          <h3>5. Thị trường – 10 điểm</h3>
           <ul><li>Chỉ số của sàn nằm trên MA50: 10 (mã HOSE so với VN100, mã HNX so với HNX30, mã UPCoM so với UPCoM-Index)</li></ul>
           <p><b>Xếp loại:</b> <span class="star">★</span> Đáng chú ý (≥ 70) · ◐ Theo dõi (50–69) · ○ Chưa có tín hiệu (&lt; 50).</p>
         </div>
@@ -257,6 +260,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="legend"><span style="--c:var(--s1)">Giá đóng cửa</span><span style="--c:var(--s2)">MA20</span><span style="--c:var(--s3)">MA50</span></div>
     <div class="chartbox" id="chart"></div>
     <div class="chartbox" id="vchart"></div>
+    <div class="legend" style="margin-top:2px"><span style="--c:var(--s1)">MACD</span><span style="--c:var(--s2)">Đường tín hiệu</span><span class="muted">Cột: histogram (xanh dương / đỏ)</span></div>
+    <div class="chartbox" id="mchart"></div>
     <div class="grid2">
       <div><h3>Lý do chấm điểm</h3><ul class="checks" id="dChecks"></ul></div>
       <div><h3>Mức giá tham khảo</h3><div class="lv" id="dLevels"></div><p class="note" id="dNote"></p></div>
@@ -327,6 +332,13 @@ function rsiArr(c,n=14){const out=new Array(c.length).fill(null);let g=0,l=0;
     if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n;out[i]=val()}}
     else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;out[i]=val()}}
   return out}
+function emaArr(a,n){const out=new Array(a.length).fill(null),k=2/(n+1);let e=null,s=0,c=0;
+  for(let i=0;i<a.length;i++){const x=a[i];if(x==null)continue;
+    if(e===null){s+=x;c++;if(c===n){e=s/n;out[i]=e}}else{e=x*k+e*(1-k);out[i]=e}}return out}
+// MACD(12,26,9): đường MACD, đường tín hiệu, histogram
+function macdOf(c){const e12=emaArr(c,12),e26=emaArr(c,26);
+  const m=c.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
+  const s=emaArr(m,9);const h=m.map((x,i)=>x!=null&&s[i]!=null?x-s[i]:null);return {m,s,h}}
 function atrArr(b,n=14){const tr=b.c.map((c,i)=>i===0?b.h[0]-b.l[0]:Math.max(b.h[i]-b.l[i],Math.abs(b.h[i]-b.c[i-1]),Math.abs(b.l[i]-b.c[i-1])));
   const out=new Array(tr.length).fill(null);let a=0;for(let i=0;i<tr.length;i++){if(i<n){a+=tr[i];if(i===n-1){a/=n;out[i]=a}}else{a=(a*(n-1)+tr[i])/n;out[i]=a}}return out}
 
@@ -362,26 +374,33 @@ function analyze(sym,full,g,mkt){
   add('Xu hướng','Giá trên MA20',c>ma20[i]?10:0,10);
   add('Xu hướng','Giá trên MA50',c>ma50[i]?10:0,10);
   add('Xu hướng','MA20 nằm trên MA50',ma20[i]>ma50[i]?10:0,10);
-  add('Xu hướng','MA20 đi lên (so với 5 phiên trước)',ma20up?10:0,10);
+  add('Xu hướng','MA20 đi lên (so với 5 phiên trước)',ma20up?5:0,5);
   const dist=c/hh20-1;
-  add('Breakout',c>hh20?'Vượt đỉnh 20 phiên ('+vnd(hh20)+')':'Đỉnh 20 phiên '+vnd(hh20)+' (cách '+num(-dist*100)+'%)',c>hh20?20:(dist>-0.03?8:0),20);
+  add('Breakout',c>hh20?'Vượt đỉnh 20 phiên ('+vnd(hh20)+')':'Đỉnh 20 phiên '+vnd(hh20)+' (cách '+num(-dist*100)+'%)',c>hh20?15:(dist>-0.03?6:0),15);
   add('Breakout','Khối lượng '+num(volRatio,2)+' lần TB20',volRatio>=1.5?10:volRatio>=1.2?5:0,10);
   let rp=0,rl='RSI '+num(r);
   const bottom=minR3<30&&r>rPrev;
-  if(bottom){rp=15;rl+=' – quá bán, đang hồi lên'}
+  if(bottom){rp=12;rl+=' – quá bán, đang hồi lên'}
   else if(r>80){rl+=' – quá mua'}
-  else if(r>=70){rp=10;rl+=' – cao, dễ điều chỉnh'}
-  else if(r>=50){rp=20;rl+=' – khỏe'}
-  else if(r>=40){rp=8;rl+=' – trung tính'}
-  else if(r>=30){rp=4;rl+=' – yếu'}
+  else if(r>=70){rp=8;rl+=' – cao, dễ điều chỉnh'}
+  else if(r>=50){rp=15;rl+=' – khỏe'}
+  else if(r>=40){rp=6;rl+=' – trung tính'}
+  else if(r>=30){rp=3;rl+=' – yếu'}
   else rl+=' – quá bán, chưa hồi';
-  add('Động lượng',rl,rp,20);
+  add('Động lượng',rl,rp,15);
+  // MACD(12,26,9) – 15 điểm
+  const md=macdOf(b.c),M=md.m[i],S=md.s[i],Hs=md.h[i];
+  let crossAgo=-1;for(let k=0;k<3;k++){const a=md.h[i-k],p=md.h[i-k-1];if(a!=null&&p!=null&&a>0&&p<=0){crossAgo=k;break}}
+  const histUp=Hs!=null&&md.h[i-1]!=null&&Hs>md.h[i-1];
+  add('MACD','MACD '+(M>S?'trên':'dưới')+' đường tín hiệu',M>S?5:0,5);
+  add('MACD','MACD '+(M>0?'trên':'dưới')+' mức 0',M>0?5:0,5);
+  add('MACD',crossAgo>=0?'Vừa cắt lên đường tín hiệu ('+(crossAgo===0?'phiên này':crossAgo+' phiên trước')+')':histUp?'Histogram đang tăng (lực bán yếu dần / lực mua mạnh lên)':'Histogram đang giảm',crossAgo>=0||histUp?5:0,5);
   add('Thị trường',G.indexName+' trên MA50',mkt&&mkt.aboveMA50?10:0,10);
   const score=checks.reduce((a,x)=>a+x.pts,0);
   const tags=[];
   const trend=c>ma20[i]&&c>ma50[i]&&ma20[i]>ma50[i]&&ma20up;
   const breakout=c>hh20&&volRatio>=1.5;
-  if(trend)tags.push('trend');if(breakout)tags.push('breakout');if(bottom)tags.push('oversold');
+  if(trend)tags.push('trend');if(breakout)tags.push('breakout');if(crossAgo>=0)tags.push('macd');if(bottom)tags.push('oversold');
   if(r>=75)tags.push('hot');
   if(illiquid)tags.push('illiquid');
   // mức giá
@@ -390,7 +409,7 @@ function analyze(sym,full,g,mkt){
   let sl=Math.max(c-2*A,c*0.93); sl=Math.min(sl,low*0.98);
   const tp=c+2*(c-sl);
   const fl=full.c.length-1;
-  return {sym,g,ex,b,full,live,ma20,ma50,
+  return {sym,g,ex,b,full,live,ma20,ma50,macd:md,macdHist:Hs,
     price:full.c[fl],ref:full.c[fl-1],chg:full.c[fl]/full.c[fl-1]-1,
     closeUsed:c,dateUsed:b.t[i],rsi:r,volRatio,val20,illiquid,hh20,atr:A,checks,score,tags,tagsN:tags.length,
     buyLow:rt(low,ex),buyHigh:rt(c,ex),sl:rt(sl,ex),tp:rt(tp,ex)};
@@ -406,7 +425,7 @@ function pcls(r){
 const arrow=c=>c==='c-up'||c==='c-ceil'?'▲':c==='c-down'||c==='c-floor'?'▼':'■';
 const chgCls=x=>x>0?'c-up':x<0?'c-down':'c-ref';
 
-const TAGNAME={trend:'Xu hướng tăng',breakout:'Breakout',oversold:'Bắt đáy',hot:'Quá mua',illiquid:'Thanh khoản thấp'};
+const TAGNAME={trend:'Xu hướng tăng',breakout:'Breakout',macd:'MACD cắt lên',oversold:'Bắt đáy',hot:'Quá mua',illiquid:'Thanh khoản thấp'};
 function showLv(r){return !r.illiquid&&(r.score>=50||r.tags.includes('oversold'))}
 function rating(r){return r.illiquid?'⚠ Thanh khoản thấp':r.score>=70?'★ Đáng chú ý':r.score>=50?'◐ Theo dõi':'○ Chưa có tín hiệu'}
 const isHot=r=>!r.err&&!r.illiquid&&r.score>=70;
@@ -641,12 +660,21 @@ function chart(r){
   const VH=70,vmx=Math.max(...v),bw=Math.max(1,pw/v.length-2);
   let vg=v.map((x,i)=>`<rect x="${(X(i)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${(VH-14-x/vmx*(VH-20)).toFixed(1)}" height="${(x/vmx*(VH-20)).toFixed(1)}" rx="1" fill="${i===v.length-1?'var(--s1)':'var(--axis)'}"/>`).join('');
   $('vchart').innerHTML=`<svg width="${W}" height="${VH}" aria-hidden="true">${vg}<line x1="${ml}" x2="${ml+pw}" y1="${VH-14}" y2="${VH-14}" stroke="var(--axis)"/><text x="${ml+pw+6}" y="${VH-16}" font-size="11" fill="var(--ink2)">Khối lượng</text></svg>`;
+  // MACD
+  const mm=r.macd.m.slice(s),ms=r.macd.s.slice(s),mh=r.macd.h.slice(s),MH=90,mpad=6;
+  const mv=[...mm,...ms,...mh].filter(x=>x!=null);const mabs=Math.max(...mv.map(Math.abs))||1;
+  const MY=y=>mpad+(mabs-y)/(2*mabs)*(MH-2*mpad);
+  const mline=(a,col)=>{let d='';a.forEach((y,i)=>{if(y==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+','+MY(y).toFixed(1)});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>`};
+  let mg=`<line x1="${ml}" x2="${ml+pw}" y1="${MY(0)}" y2="${MY(0)}" stroke="var(--axis)"/><text x="${ml+pw+6}" y="${MY(0)+4}" font-size="11" fill="var(--ink2)">0</text>`;
+  mg+=mh.map((x,i)=>x==null?'':`<rect x="${(X(i)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${Math.min(MY(x),MY(0)).toFixed(1)}" height="${Math.max(1,Math.abs(MY(x)-MY(0))).toFixed(1)}" rx="1" fill="${x>=0?'var(--s1)':'var(--c-down)'}" opacity=".45"/>`).join('');
+  mg+=mline(ms,'var(--s2)')+mline(mm,'var(--s1)');
+  $('mchart').innerHTML=`<svg width="${W}" height="${MH}" role="img" aria-label="Biểu đồ MACD ${r.sym}">${mg}</svg>`;
   const hit=$('hit'),tip=$('tip'),xh=$('xh'),xd=$('xd');
   const move=e=>{const rc=hit.getBoundingClientRect();const px=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;
     const i=Math.max(0,Math.min(c.length-1,Math.round(px/(pw/(c.length-1)))));
     xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.setAttribute('visibility','visible');
     xd.setAttribute('cx',X(i));xd.setAttribute('cy',Y(c[i]));xd.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${ddmm(t[i])}</b><br>Đóng cửa: ${vnd(c[i])}<br>MA20: ${vnd(m20[i])}<br>MA50: ${vnd(m50[i])}<br>KL: ${v[i].toLocaleString('vi-VN')}`;
+    tip.innerHTML=`<b>${ddmm(t[i])}</b><br>Đóng cửa: ${vnd(c[i])}<br>MA20: ${vnd(m20[i])}<br>MA50: ${vnd(m50[i])}<br>KL: ${v[i].toLocaleString('vi-VN')}<br>MACD: ${num(mm[i],2)} · Tín hiệu: ${num(ms[i],2)}`;
     tip.style.display='block';const left=X(i)+12;tip.style.left=(left+tip.offsetWidth>W?X(i)-tip.offsetWidth-12:left)+'px';tip.style.top='10px'};
   hit.addEventListener('mousemove',move);hit.addEventListener('touchmove',move,{passive:true});
   hit.addEventListener('mouseleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden')});
