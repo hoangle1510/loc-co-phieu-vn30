@@ -7,177 +7,249 @@
 <style>
 :root{
   color-scheme:light;
-  --page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;
-  --grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
-  --s1:#257de0;--s2:#f47230;--s3:#00b894;--band:rgba(37,125,224,.10);
-  --up:#006c10;--down:#dc3c3d;--good:#0aac23;--warn:#fbb315;--chip:#f0f0f0;
+  --page:#f4f6f9;--surface:#ffffff;--surface2:#f8f9fb;--ink:#191919;--ink2:#5f6670;--ink3:#8a919a;
+  --grid:#eceef1;--axis:#c2c7cf;--border:rgba(15,23,42,.09);--shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.05);
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--band:rgba(37,125,224,.10);--accent:#257de0;--accentSoft:rgba(37,125,224,.10);
+  --c-up:#0f8a2b;--c-down:#d92d2d;--c-ref:#b07d00;--c-ceil:#a21caf;--c-floor:#0e7490;
+  --warn:#fbb315;--chip:#f0f2f5;--star:#e8a100;
 }
 @media (prefers-color-scheme:dark){
   :root{color-scheme:dark;
-  --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;
-  --grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--band:rgba(51,140,237,.16);
-  --up:#53c556;--down:#eb6263;--chip:#262626;}
+  --page:#0b0d10;--surface:#16191d;--surface2:#1b1f24;--ink:#eef0f2;--ink2:#a0a7b0;--ink3:#737b85;
+  --grid:#262b31;--axis:#474e57;--border:rgba(255,255,255,.08);--shadow:0 1px 2px rgba(0,0,0,.3);
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--band:rgba(51,140,237,.16);--accent:#4a9cf0;--accentSoft:rgba(74,156,240,.16);
+  --c-up:#3ddc6a;--c-down:#ff5c5c;--c-ref:#f2c230;--c-ceil:#e879f9;--c-floor:#22d3ee;
+  --chip:#22272d;--star:#f5b82e;}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:0 0 2px}
-.sub{color:var(--ink2);font-size:13px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-top:14px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+body{margin:0;background:var(--page);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
+a{color:var(--accent)}
 button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px}
-button.primary{background:var(--s1);color:#fff;border-color:transparent}
 button:disabled{opacity:.5;cursor:default}
-.market{display:flex;flex-wrap:wrap;gap:24px;align-items:baseline}
-.market .big{font-size:26px;font-weight:600}
-.up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--ink2)}
-.note{font-size:13px;color:var(--ink2);margin-top:6px}
-.live{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:var(--chip);border-radius:8px;padding:6px 10px;margin-top:10px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chipbtn{border-radius:999px;padding:5px 12px;font-size:14px}
+.muted{color:var(--ink2)}.small{font-size:12.5px}
+/* màu theo quy ước bảng điện */
+.c-up{color:var(--c-up)}.c-down{color:var(--c-down)}.c-ref{color:var(--c-ref)}.c-ceil{color:var(--c-ceil)}.c-floor{color:var(--c-floor)}
+
+/* đầu trang */
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--s1),var(--s3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow)}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:12.5px}
+.actions{display:flex;gap:10px;align-items:center}
+.btn-primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:600;padding:8px 14px}
+
+/* chọn sàn */
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:3px;gap:2px;margin-top:16px;box-shadow:var(--shadow);overflow-x:auto;max-width:100%}
+.seg button{border:none;background:none;border-radius:8px;padding:7px 14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.seg button small{font-weight:500;font-size:11.5px;color:var(--ink3);margin-left:3px}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button.on small{color:rgba(255,255,255,.8)}
+
+/* thẻ chỉ số */
+.idx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:760px){.idx{grid-template-columns:minmax(0,1fr)}}
+.idx>*,.hl>*,.panel{min-width:0}
+@media (max-width:600px){.wrap{padding:14px 10px 40px}.sub{font-size:12px}.sec-title .small{display:none}input[type=search]{width:100%}}
+.icard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;transition:border-color .15s}
+.icard.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.icard .nm{font-size:12.5px;color:var(--ink2);font-weight:600}
+.icard .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.icard .chg{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.icard .trend{font-size:12px;color:var(--ink2);grid-column:1/3}
+.icard svg{grid-row:1/4;grid-column:2;align-self:center}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.status label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+
+/* khu mã nổi bật */
+.sec-title{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+.sec-title h2{font-size:16px;margin:0}
+.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.hl{grid-template-columns:minmax(0,1fr)}}
+.hcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:120px}
+.hcard h3{font-size:14px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hcard h3 .cnt{background:var(--accentSoft);color:var(--accent);border-radius:999px;padding:0 9px;font-size:12.5px}
+.hcard .desc{font-size:12px;color:var(--ink2);margin-top:-6px}
+.picks{display:flex;flex-direction:column;gap:6px}
+.pick{display:grid;grid-template-columns:48px 46px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.pick:hover{border-color:var(--accent)}
+.pick .ps{font-weight:800;font-size:14.5px}
+.pick .pe{font-size:11px;color:var(--ink3);font-weight:600}
+.pick .pm{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .pc{font-size:12.5px;font-weight:600;text-align:right}
+.more{border:none;background:none;color:var(--accent);padding:2px 0;font-size:12.5px;text-align:left}
+.empty{font-size:12.5px;color:var(--ink3);padding:8px 0}
+
+/* bảng */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-top:12px;overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--grid)}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgroup .lbl{font-size:12px;color:var(--ink3);font-weight:600;margin-right:2px}
+.chipbtn{border-radius:999px;padding:4px 12px;font-size:13px;background:var(--surface2)}
 .chipbtn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);width:130px}
-.tablewrap{overflow-x:auto;margin-top:10px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
-th,td{padding:8px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
-th{font-size:12px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface)}
+input[type=search]{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--ink);width:150px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
+th{font-size:11.5px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface2);text-transform:uppercase;letter-spacing:.02em}
 th.l,td.l{text-align:left}
-td.sym{font-weight:700;position:sticky;left:0;background:var(--surface)}
+td.sym,th.sym{position:sticky;left:0;background:var(--surface);z-index:1}
+th.sym{background:var(--surface2);z-index:2}
+td.sym{font-weight:800;font-size:14.5px}
 tbody tr{cursor:pointer}
-tbody tr:hover td{background:var(--chip)}
-.score{display:inline-flex;align-items:center;gap:6px}
-.bar{width:60px;height:8px;border-radius:4px;background:var(--grid);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--s1);border-radius:4px}
-.tag{display:inline-block;font-size:12px;border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-right:4px;background:var(--chip)}
-.rate{font-size:12px}
-.msg{padding:30px;text-align:center;color:var(--ink2)}
-dialog{border:none;border-radius:14px;padding:0;width:min(900px,96vw);max-height:92vh;background:var(--surface);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dhead{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 0}
+tbody tr:hover td{background:var(--surface2)}
+.ex{font-size:11px;font-weight:700;color:var(--ink2);background:var(--chip);border-radius:6px;padding:2px 6px}
+.score{display:inline-flex;align-items:center;gap:7px}
+.bar{width:54px;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.score b{min-width:20px;text-align:right}
+.star{color:var(--star)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:1px 9px;margin-right:4px;background:var(--chip)}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--ink3))}
+.tag.trend{--dot:var(--s1)}.tag.breakout{--dot:var(--s2)}.tag.oversold{--dot:var(--s3)}.tag.hot{--dot:var(--warn)}.tag.cafef{--dot:var(--s2)}
+.fund-buy{font-weight:700}.fund-buy .star{margin-right:2px}
+.msg{padding:34px;text-align:center;color:var(--ink2)}
+.foot{padding:10px 14px;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+
+/* cách tính + miễn trừ */
+details.method{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-top:16px;box-shadow:var(--shadow)}
+details.method summary{cursor:pointer;padding:12px 16px;font-weight:700}
+details.method .in{padding:0 16px 14px}
+.method p,.method li{font-size:13.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+h3{font-size:14.5px;margin:0 0 6px}
+.disc{font-size:12.5px;color:var(--ink2);border-left:3px solid var(--warn);padding:9px 12px;background:var(--surface);border-radius:0 10px 10px 0;margin-top:14px}
+
+/* cửa sổ chi tiết */
+dialog{border:none;border-radius:16px;padding:0;width:min(920px,96vw);max-height:92vh;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 4px;gap:10px}
+.dhead h2{margin:0;font-size:19px}
 .dbody{padding:4px 18px 18px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin:6px 0}
 .legend span::before{content:"";display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;background:var(--c)}
 .chartbox{position:relative}
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
-@media (max-width:700px){.grid2{grid-template-columns:1fr}}
-.checks{list-style:none;padding:0;margin:0;font-size:14px}
+.checks{list-style:none;padding:0;margin:0;font-size:13.5px}
 .checks li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--grid)}
-.lv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.lv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}
 .lv b{font-variant-numeric:tabular-nums}
-h2{font-size:17px;margin:0 0 8px}
-h3{font-size:15px;margin:0 0 6px}
-.method p,.method li{font-size:14px}
-.tabs{display:flex;gap:6px;margin-top:16px;border-bottom:1px solid var(--border);overflow-x:auto}
-.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;font-weight:600;color:var(--ink2);white-space:nowrap}
-.tabs button small{font-weight:400;font-size:12px}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--s1)}
-.reps{width:100%;font-size:13px}
+.note{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.reps{width:100%;font-size:12.5px}
 .reps td,.reps th{padding:5px 6px}
-.reps a{color:var(--s1)}
-.disc{font-size:13px;color:var(--ink2);border-left:3px solid var(--warn);padding:8px 12px;background:var(--chip);border-radius:0 8px 8px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <div>
-      <h1>Lọc cổ phiếu – Tín hiệu trading</h1>
-      <div class="sub">Chấm điểm kỹ thuật 30 mã lớn của từng sàn HOSE, HNX, UPCoM. Giá tự cập nhật mỗi lần mở trang. Chỉ để tham khảo, không phải khuyến nghị đầu tư.</div>
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">↗</div>
+      <div>
+        <h1>Lọc cổ phiếu – Tín hiệu trading</h1>
+        <div class="sub">90 mã lớn của HOSE, HNX, UPCoM · chấm điểm kỹ thuật + đồng thuận CTCK · chỉ để tham khảo, không phải khuyến nghị đầu tư</div>
+      </div>
     </div>
-    <div style="display:flex;gap:12px;align-items:center"><a id="logout" href="/?logout" hidden style="color:var(--ink2);font-size:13px">Đăng xuất</a><button class="primary" id="reload">↻ Cập nhật giá</button></div>
+    <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button class="btn-primary" id="reload">↻ Cập nhật giá</button></div>
+  </header>
+
+  <div class="seg" id="tabs" role="tablist">
+    <button role="tab" data-g="ALL" class="on">Tất cả<small>90 mã</small></button>
+    <button role="tab" data-g="VN30">VN30<small>HOSE</small></button>
+    <button role="tab" data-g="HNX30">HNX30<small>HNX</small></button>
+    <button role="tab" data-g="UPCOM">UPCoM 30<small>vốn hóa lớn</small></button>
   </div>
 
-  <div class="tabs" id="tabs" role="tablist">
-    <button role="tab" data-g="VN30" class="on">VN30 <small>HOSE</small></button>
-    <button role="tab" data-g="HNX30">HNX30 <small>HNX</small></button>
-    <button role="tab" data-g="UPCOM">UPCoM 30 <small>vốn hóa lớn nhất</small></button>
-  </div>
+  <div class="idx" id="idx"></div>
+  <div class="status" id="status"></div>
 
-  <div class="card">
-    <div class="market" id="market"><span class="muted">Đang tải chỉ số VN30…</span></div>
-    <div id="liveNote"></div>
-  </div>
+  <div class="sec-title"><h2>Mã nổi bật</h2><span class="small muted" id="hlScope"></span></div>
+  <div class="hl" id="hl"></div>
 
-  <div class="card">
-    <div class="top">
-      <div class="filters" id="filters">
+  <div class="sec-title"><h2>Bảng chi tiết</h2><span class="small muted">Bấm vào một mã để xem biểu đồ, lý do chấm điểm và báo cáo CTCK</span></div>
+  <div class="panel" id="tablePanel">
+    <div class="toolbar">
+      <div class="fgroup" id="filters">
+        <span class="lbl">Kỹ thuật</span>
         <button class="chipbtn on" data-f="all">Tất cả</button>
-        <button class="chipbtn" data-f="hot">★ Điểm ≥ 70</button>
+        <button class="chipbtn" data-f="hot"><span class="star">★</span> Điểm ≥ 70</button>
         <button class="chipbtn" data-f="trend">Xu hướng tăng</button>
         <button class="chipbtn" data-f="breakout">Breakout</button>
         <button class="chipbtn" data-f="oversold">Bắt đáy</button>
-        <span class="muted" style="font-size:13px;margin-left:4px">Cơ bản:</span>
-        <button class="chipbtn" data-f="fund">★ Đồng thuận MUA (CTCK)</button>
+        <span class="lbl" style="margin-left:8px">Cơ bản</span>
+        <button class="chipbtn" data-f="fund"><span class="star">★</span> Đồng thuận MUA</button>
         <button class="chipbtn" data-f="both">Kỹ thuật + Cơ bản</button>
       </div>
-      <input type="search" id="q" placeholder="Tìm mã…">
+      <input type="search" id="q" placeholder="Tìm mã…" aria-label="Tìm mã">
     </div>
     <div class="tablewrap">
       <table>
         <thead><tr>
-          <th class="l" data-k="sym">Mã</th>
+          <th class="l sym" data-k="sym">Mã</th>
+          <th class="l" data-k="g">Sàn</th>
           <th data-k="price">Giá</th>
           <th data-k="chg">% ngày</th>
-          <th class="l" data-k="score">Điểm ▼</th>
+          <th class="l" data-k="score">Điểm KT</th>
           <th class="l" data-k="tagsN">Tín hiệu</th>
           <th class="l" data-k="fundRank">Đồng thuận CTCK</th>
-          <th data-k="tpAvg">Giá MT bình quân</th>
+          <th data-k="tpAvg">Giá MT BQ</th>
           <th data-k="upside">Tiềm năng</th>
           <th data-k="rsi">RSI</th>
-          <th data-k="volRatio">KL / TB20</th>
+          <th data-k="volRatio">KL/TB20</th>
           <th data-k="val20">GTGD TB20 (tỷ)</th>
           <th data-k="buyLow">Vùng mua</th>
           <th data-k="sl">Cắt lỗ</th>
           <th data-k="tp">Mục tiêu</th>
           <th class="l">60 phiên</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="15" class="msg">Đang tải dữ liệu…</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="16" class="msg">Đang tải dữ liệu…</td></tr></tbody>
       </table>
     </div>
-    <div class="note">Bấm vào một mã để xem biểu đồ và lý do chấm điểm. Vùng mua / cắt lỗ / mục tiêu chỉ hiện với mã đạt từ 50 điểm hoặc có tín hiệu bắt đáy, và có giá trị giao dịch bình quân từ 1 tỷ đồng/phiên. Giá đơn vị đồng.</div>
-    <div class="note" id="listNote"></div>
+    <div class="foot">
+      <div>Giá đơn vị đồng. Màu theo bảng điện: <span class="c-up">▲ tăng</span> · <span class="c-down">▼ giảm</span> · <span class="c-ref">■ tham chiếu</span> · <span class="c-ceil">▲ trần</span> · <span class="c-floor">▼ sàn</span>. Vùng mua / cắt lỗ / mục tiêu chỉ hiện với mã từ 50 điểm (hoặc có tín hiệu bắt đáy) và GTGD bình quân từ 1 tỷ đồng/phiên.</div>
+      <div id="listNote"></div>
+    </div>
   </div>
 
-  <div class="card method">
-    <h2>Cách chấm điểm (tối đa 100)</h2>
-    <div class="grid2">
-      <div>
-        <h3>1. Xu hướng – 40 điểm</h3>
-        <ul><li>Giá trên đường trung bình 20 phiên (MA20): 10</li><li>Giá trên MA50: 10</li><li>MA20 nằm trên MA50: 10</li><li>MA20 đi lên so với 5 phiên trước: 10</li></ul>
-        <h3>2. Breakout – 30 điểm</h3>
-        <ul><li>Giá đóng cửa vượt đỉnh cao nhất 20 phiên trước: 20 (cách đỉnh dưới 3%: 8)</li><li>Khối lượng ≥ 1,5 lần trung bình 20 phiên: 10 (≥ 1,2 lần: 5)</li></ul>
-      </div>
-      <div>
-        <h3>3. Động lượng RSI(14) – 20 điểm</h3>
-        <ul><li>RSI 50–70 (khỏe): 20 · 70–80: 10 · trên 80 (quá mua): 0</li><li>RSI 40–50: 8 · 30–40: 4</li><li>Vừa xuống dưới 30 và đang hồi lên (bắt đáy): 15</li></ul>
-        <h3>4. Thị trường – 10 điểm</h3>
-        <ul><li>Chỉ số của sàn nằm trên MA50: 10 (tab VN30 dùng chỉ số VN30, tab HNX30 dùng HNX30, tab UPCoM dùng UPCoM-Index)</li></ul>
-        <h3>Thanh khoản</h3>
-        <ul><li>Giá trị giao dịch bình quân 20 phiên dưới 1 tỷ đồng: gắn cảnh báo "Thanh khoản thấp", không gợi ý mức giá (khó mua/bán đúng giá).</li></ul>
-        <h3>Mức giá gợi ý</h3>
-        <ul><li>Cắt lỗ: giá − 2 × biên độ dao động trung bình 14 phiên (ATR), tối đa −7%</li><li>Mục tiêu: lãi gấp 2 lần mức chấp nhận lỗ (tỷ lệ 1:2)</li></ul>
+  <details class="method">
+    <summary>Cách chấm điểm và nguồn dữ liệu</summary>
+    <div class="in">
+      <div class="grid2">
+        <div>
+          <h3>1. Xu hướng – 40 điểm</h3>
+          <ul><li>Giá trên đường trung bình 20 phiên (MA20): 10</li><li>Giá trên MA50: 10</li><li>MA20 nằm trên MA50: 10</li><li>MA20 đi lên so với 5 phiên trước: 10</li></ul>
+          <h3>2. Breakout – 30 điểm</h3>
+          <ul><li>Giá đóng cửa vượt đỉnh cao nhất 20 phiên trước: 20 (cách đỉnh dưới 3%: 8)</li><li>Khối lượng ≥ 1,5 lần trung bình 20 phiên: 10 (≥ 1,2 lần: 5)</li></ul>
+          <h3>3. Động lượng RSI(14) – 20 điểm</h3>
+          <ul><li>RSI 50–70 (khỏe): 20 · 70–80: 10 · trên 80 (quá mua): 0</li><li>RSI 40–50: 8 · 30–40: 4</li><li>Vừa xuống dưới 30 và đang hồi lên (bắt đáy): 15</li></ul>
+          <h3>4. Thị trường – 10 điểm</h3>
+          <ul><li>Chỉ số của sàn nằm trên MA50: 10 (mã HOSE so với VN30, mã HNX so với HNX30, mã UPCoM so với UPCoM-Index)</li></ul>
+          <p><b>Xếp loại:</b> <span class="star">★</span> Đáng chú ý (≥ 70) · ◐ Theo dõi (50–69) · ○ Chưa có tín hiệu (&lt; 50).</p>
+        </div>
+        <div>
+          <h3>Thanh khoản và mức giá gợi ý</h3>
+          <ul><li>GTGD bình quân 20 phiên dưới 1 tỷ đồng: cảnh báo "Thanh khoản thấp", không gợi ý mức giá.</li><li>Cắt lỗ: giá − 2 × ATR(14), tối đa −7%. Mục tiêu: lãi gấp 2 lần mức chấp nhận lỗ.</li></ul>
+          <h3>Đồng thuận của các CTCK</h3>
+          <ul>
+            <li>Báo cáo phân tích phát hành trong <b>6 tháng gần nhất</b> (nguồn: Simplize, bổ sung báo cáo mới nhất trên CafeF). Mỗi CTCK chỉ tính <b>báo cáo mới nhất</b>.</li>
+            <li>Tích cực: Mua, Khả quan, Tăng tỷ trọng… · Trung lập: Nắm giữ, Trung lập, Theo dõi… · Tiêu cực: Bán, Kém khả quan, Giảm tỷ trọng…</li>
+            <li><b>Giá MT BQ</b>: trung bình giá mục tiêu mới nhất. <b>Tiềm năng</b>: Giá MT BQ so với giá hiện tại.</li>
+            <li><span class="star">★</span> <b>Đồng thuận MUA</b>: ≥ 2 CTCK, ≥ 2/3 tích cực, tiềm năng ≥ 15%. <b>Kỹ thuật + Cơ bản</b>: Đồng thuận MUA và ≥ 50 điểm kỹ thuật, thanh khoản đủ.</li>
+            <li>Giá mục tiêu có thể đã cũ; nên mở báo cáo gốc để đọc lập luận.</li>
+          </ul>
+          <h3>Danh sách mã</h3>
+          <ul><li>VN30, HNX30: rổ chỉ số chính thức, tự cập nhật. UPCoM: 30 mã vốn hóa lớn nhất (không xét thanh khoản).</li></ul>
+        </div>
       </div>
     </div>
-    <p><b>Xếp loại:</b> ★ Đáng chú ý (≥ 70 điểm) · ◐ Theo dõi (50–69) · ○ Chưa có tín hiệu (&lt; 50).</p>
-    <h2 style="margin-top:18px">Phân tích cơ bản – đồng thuận của các CTCK</h2>
-    <ul>
-      <li>Tổng hợp báo cáo phân tích của các công ty chứng khoán phát hành trong <b>6 tháng gần nhất</b> (nguồn tổng hợp: Simplize, bổ sung các báo cáo mới nhất trên CafeF mà Simplize chưa có). Mỗi CTCK chỉ tính <b>báo cáo mới nhất</b>.</li>
-      <li>Khuyến nghị được chia 3 nhóm: <b>tích cực</b> (Mua, Khả quan, Tăng tỷ trọng, Outperform…), <b>trung lập</b> (Nắm giữ, Trung lập, Theo dõi…), <b>tiêu cực</b> (Bán, Kém khả quan, Giảm tỷ trọng…).</li>
-      <li><b>Giá MT bình quân</b> = trung bình giá mục tiêu mới nhất của các CTCK. <b>Tiềm năng</b> = Giá MT bình quân so với giá hiện tại.</li>
-      <li>★ <b>Đồng thuận MUA</b>: từ 2 CTCK trở lên, ít nhất 2/3 khuyến nghị tích cực, tiềm năng tăng ≥ 15%. ◐ <b>Tích cực</b>: đa số tích cực và giá còn dưới giá mục tiêu. ○ <b>Trung lập</b> hoặc <b>Đã vượt giá MT</b>: các trường hợp còn lại.</li>
-      <li>Nút <b>Kỹ thuật + Cơ bản</b>: mã vừa Đồng thuận MUA vừa đạt từ 50 điểm kỹ thuật, thanh khoản đủ.</li>
-      <li>Lưu ý: giá mục tiêu có thể đã cũ (lập trước khi có tin mới, hoặc trước ngày chia cổ tức/thưởng cổ phiếu). Nên mở báo cáo gốc để đọc lập luận.</li>
-    </ul>
-    <p><b>Danh sách mã:</b> VN30 và HNX30 là rổ chỉ số chính thức của HOSE và HNX, tự cập nhật. UPCoM không có rổ chỉ số tương tự, nên trang lấy 30 mã có vốn hóa lớn nhất trên UPCoM, không xét thanh khoản.</p>
-    <div class="disc"><b>Miễn trừ trách nhiệm:</b> Trang này tự động tính các chỉ báo kỹ thuật từ dữ liệu giá công khai (nguồn: VPS; xếp hạng vốn hóa UPCoM: Vietcap). Khuyến nghị và giá mục tiêu là của các CTCK phát hành báo cáo, được tổng hợp tự động (nguồn: Simplize, CafeF); trang này không tự định giá doanh nghiệp. Kết quả chỉ mang tính tham khảo, không phải khuyến nghị mua/bán, không đảm bảo lợi nhuận. Dữ liệu có thể chậm hoặc sai sót. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.</div>
-  </div>
+  </details>
+  <div class="disc"><b>Miễn trừ trách nhiệm:</b> Trang tự động tính chỉ báo kỹ thuật từ dữ liệu giá công khai (VPS; xếp hạng vốn hóa UPCoM: Vietcap). Khuyến nghị và giá mục tiêu là của các CTCK phát hành báo cáo, được tổng hợp tự động (Simplize, CafeF); trang không tự định giá doanh nghiệp. Kết quả chỉ để tham khảo, không phải khuyến nghị mua/bán, không đảm bảo lợi nhuận. Dữ liệu có thể chậm hoặc sai sót. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.</div>
 </div>
 
 <dialog id="dlg">
   <div class="dhead">
-    <div><h2 id="dTitle" style="margin:0"></h2><div class="sub" id="dSub"></div></div>
+    <div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div>
     <button id="dClose" aria-label="Đóng">✕</button>
   </div>
   <div class="dbody">
@@ -195,21 +267,21 @@ h3{font-size:15px;margin:0 0 6px}
 <script>
 const API='https://histdatafeed.vps.com.vn/tradingview/history';
 const VPS_LIST='https://bgapidatafeed.vps.com.vn/getlistckindex/';
+const ORDER=['VN30','HNX30','UPCOM'];
 const GROUPS={
-  VN30:{index:'VN30',indexName:'Chỉ số VN30',ex:'HOSE',
+  VN30:{name:'VN30',index:'VN30',indexName:'Chỉ số VN30',ex:'HOSE',lim:0.07,
     fallback:["ACB","BID","BSR","CTG","FPT","GAS","GVR","HDB","HPG","LPB","MBB","MCH","MSN","MWG","SAB","SHB","SSB","SSI","STB","TCB","TCX","VCB","VHM","VIB","VIC","VJC","VNM","VPB","VPL","VRE"],
     list:()=>vpsList('VN30'),autoNote:'Rổ VN30 lấy tự động từ VPS.'},
-  HNX30:{index:'HNX30',indexName:'Chỉ số HNX30',ex:'HNX',
+  HNX30:{name:'HNX30',index:'HNX30',indexName:'Chỉ số HNX30',ex:'HNX',lim:0.10,
     fallback:["BVS","CAP","CEO","DP3","DTD","DVM","DXP","HUT","IDC","IDV","L14","L18","LAS","LHC","MBS","NDN","NTP","PLC","PSD","PVB","PVC","PVS","SHS","SLS","TMB","TNG","TVD","VC3","VCS","VFS"],
     list:()=>vpsList('HNX30'),autoNote:'Rổ HNX30 lấy tự động từ VPS.'},
-  UPCOM:{index:'UPCOMINDEX',indexName:'Chỉ số UPCoM',ex:'UPCOM',
+  UPCOM:{name:'UPCoM',index:'UPCOMINDEX',indexName:'Chỉ số UPCoM',ex:'UPCoM',lim:0.15,
     // Top 30 vốn hóa UPCoM ngày 21/12/2026 (dự phòng khi không lấy được bảng xếp hạng mới)
     fallback:["VGI","ACV","MVN","MSR","VEA","FOX","ABB","DNH","SSH","GTD","QNS","VNZ","IDP","CC1","VSF","PHP","PCB","VEF","HGI","OIL","F88","VGR","SJG","PAP","TIN","RGG","PGB","SNZ","KAI","AIG"],
-    list:upcomList,autoNote:'30 mã vốn hóa lớn nhất UPCoM, xếp hạng mới nhất từ Vietcap.',
-    fbNote:'30 mã vốn hóa lớn nhất UPCoM theo xếp hạng ngày 21/12/2026 (không lấy được bảng xếp hạng mới).'}
+    list:upcomList,autoNote:'UPCoM: 30 mã vốn hóa lớn nhất, xếp hạng mới nhất từ Vietcap.',
+    fbNote:'UPCoM: 30 mã vốn hóa lớn nhất theo xếp hạng ngày 21/12/2026 (không lấy được bảng xếp hạng mới).'}
 };
-let cur='VN30',cache={};
-let rows=[],market=null,filter='all',sortK='score',sortDir=-1,includeLive=false,raw={},liveInfo=null;
+let view='ALL',data={},allRows=[],filter='all',sortK='score',sortDir=-1,includeLive=false,openSym=null,loadedAt=null;
 async function vpsList(k){const r=await fetch(VPS_LIST+k);const j=await r.json();if(!Array.isArray(j)||j.length<20)throw 0;return j}
 // Xếp hạng vốn hóa UPCoM: lấy qua máy chủ của trang (/api/upcom), máy chủ gọi sang Vietcap
 async function upcomList(){
@@ -220,12 +292,12 @@ async function upcomList(){
 
 const $=id=>document.getElementById(id);
 const vnd=p=>p==null||isNaN(p)?'—':Math.round(p*1000).toLocaleString('vi-VN');
-const pct=x=>(x>0?'+':'')+(x*100).toFixed(2).replace('.',',')+'%';
+const pct=x=>x==null||isNaN(x)?'—':(x>0?'+':'')+(x*100).toFixed(2).replace('.',',')+'%';
 const num=(x,d=1)=>x==null||isNaN(x)?'—':x.toFixed(d).replace('.',',');
 const vnDate=t=>{const d=new Date(t*1000+7*3600e3);return d.toISOString().slice(0,10)};
 const ddmm=t=>{const s=vnDate(t);return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)};
-function tick(p){return GROUPS[cur].ex!=='HOSE'?0.1:p<10?0.01:p<50?0.05:0.1}
-function rt(x){const t=tick(x);return Math.round(x/t)*t}
+function tickOf(ex,p){return ex!=='HOSE'?0.1:p<10?0.01:p<50?0.05:0.1}
+function rt(x,ex){const t=tickOf(ex,x);return Math.round(x/t)*t}
 
 async function getHist(sym){
   const to=Math.floor(Date.now()/1000), from=to-420*86400;
@@ -251,10 +323,17 @@ function sessionLive(b){
   const mins=now.getUTCHours()*60+now.getUTCMinutes();
   return vnDate(b.t[b.t.length-1])===today && mins<15*60;
 }
+const useBars=b=>(sessionLive(b)&&!includeLive)?sliceBars(b,b.t.length-1):b;
 
-function analyze(sym,full){
-  const live=sessionLive(full);
-  const b=(live&&!includeLive)?sliceBars(full,full.t.length-1):full;
+function marketOf(g){
+  const b=data[g]&&data[g].index;if(!b)return null;
+  const bb=useBars(b),i=bb.c.length-1,ma=smaArr(bb.c,50)[i],n=b.c.length;
+  return {last:b.c[n-1],chg:b.c[n-1]/b.c[n-2]-1,ma50:ma,aboveMA50:bb.c[i]>ma,closes:b.c};
+}
+
+function analyze(sym,full,g,mkt){
+  const G=GROUPS[g],ex=G.ex;
+  const live=sessionLive(full),b=useBars(full);
   const n=b.c.length,i=n-1,c=b.c[i];
   const ma20=smaArr(b.c,20),ma50=smaArr(b.c,50),rsi=rsiArr(b.c),atr=atrArr(b);
   const vol20=b.v.slice(i-20,i).reduce((a,x)=>a+x,0)/20;
@@ -284,7 +363,7 @@ function analyze(sym,full){
   else if(r>=30){rp=4;rl+=' – yếu'}
   else rl+=' – quá bán, chưa hồi';
   add('Động lượng',rl,rp,20);
-  add('Thị trường',GROUPS[cur].indexName+' trên MA50',market&&market.aboveMA50?10:0,10);
+  add('Thị trường',G.indexName+' trên MA50',mkt&&mkt.aboveMA50?10:0,10);
   const score=checks.reduce((a,x)=>a+x.pts,0);
   const tags=[];
   const trend=c>ma20[i]&&c>ma50[i]&&ma20[i]>ma50[i]&&ma20up;
@@ -298,22 +377,33 @@ function analyze(sym,full){
   let sl=Math.max(c-2*A,c*0.93); sl=Math.min(sl,low*0.98);
   const tp=c+2*(c-sl);
   const fl=full.c.length-1;
-  return {sym,b,full,live,ma20,ma50,
-    price:full.c[fl],chg:full.c[fl]/full.c[fl-1]-1,
+  return {sym,g,ex,b,full,live,ma20,ma50,
+    price:full.c[fl],ref:full.c[fl-1],chg:full.c[fl]/full.c[fl-1]-1,
     closeUsed:c,dateUsed:b.t[i],rsi:r,volRatio,val20,illiquid,hh20,atr:A,checks,score,tags,tagsN:tags.length,
-    buyLow:rt(low),buyHigh:rt(c),sl:rt(sl),tp:rt(tp)};
+    buyLow:rt(low,ex),buyHigh:rt(c,ex),sl:rt(sl,ex),tp:rt(tp,ex)};
 }
 
-const TAGNAME={trend:'Xu hướng tăng',breakout:'Breakout',oversold:'Bắt đáy',hot:'⚠ Quá mua',illiquid:'⚠ Thanh khoản thấp'};
+// Màu theo bảng điện: trần / tăng / tham chiếu / giảm / sàn
+function pcls(r){
+  const G=GROUPS[r.g],ref=r.ref;
+  const ce=Math.floor(ref*(1+G.lim)/tickOf(G.ex,ref*(1+G.lim))+1e-6)*tickOf(G.ex,ref*(1+G.lim));
+  const fl=Math.ceil(ref*(1-G.lim)/tickOf(G.ex,ref*(1-G.lim))-1e-6)*tickOf(G.ex,ref*(1-G.lim));
+  if(r.price>=ce-1e-6)return 'c-ceil';if(r.price<=fl+1e-6)return 'c-floor';
+  if(Math.abs(r.price-ref)<1e-6)return 'c-ref';return r.price>ref?'c-up':'c-down'}
+const arrow=c=>c==='c-up'||c==='c-ceil'?'▲':c==='c-down'||c==='c-floor'?'▼':'■';
+const chgCls=x=>x>0?'c-up':x<0?'c-down':'c-ref';
+
+const TAGNAME={trend:'Xu hướng tăng',breakout:'Breakout',oversold:'Bắt đáy',hot:'Quá mua',illiquid:'Thanh khoản thấp'};
 function showLv(r){return !r.illiquid&&(r.score>=50||r.tags.includes('oversold'))}
 function rating(r){return r.illiquid?'⚠ Thanh khoản thấp':r.score>=70?'★ Đáng chú ý':r.score>=50?'◐ Theo dõi':'○ Chưa có tín hiệu'}
 const isHot=r=>!r.err&&!r.illiquid&&r.score>=70;
+const isFund=r=>!r.err&&r.fund&&r.fund.state==='buy';
+const isBoth=r=>isFund(r)&&!r.illiquid&&r.score>=50;
 
 // ---------- Phân tích cơ bản: đồng thuận CTCK ----------
-const REC_POS=['MUA','MUA MẠNH','KHẢ QUAN','KHÁ QUAN','TĂNG TỶ TRỌNG','OUTPERFORM','TÍCH CỰC','TÍCH LŨY','OVERWEIGHT','BUY','STRONG BUY','ADD','ACCUMULATE','KHẢ QUAN DÀI HẠN','MUA DÀI HẠN'];
+const REC_POS=['MUA','MUA MẠNH','MUA TÍCH LŨY','KHẢ QUAN','KHÁ QUAN','TĂNG TỶ TRỌNG','OUTPERFORM','TÍCH CỰC','TÍCH LŨY','OVERWEIGHT','BUY','STRONG BUY','ADD','ACCUMULATE','KHẢ QUAN DÀI HẠN','MUA DÀI HẠN'];
 const REC_NEG=['BÁN','KÉM KHẢ QUAN','GIẢM TỶ TRỌNG','UNDERPERFORM','SELL','UNDERWEIGHT','REDUCE','TIÊU CỰC','BÁN MẠNH'];
 const REC_NEU=['NẮM GIỮ','TRUNG LẬP','THEO DÕI','HOLD','NEUTRAL','PHÙ HỢP THỊ TRƯỜNG','MARKET PERFORM','MARKET-PERFORM'];
-REC_POS.push('MUA TÍCH LŨY');
 // Quy tên CTCK về một mã chung để không tính trùng giữa Simplize và CafeF (vd SSV = Shinhan)
 const FIRM_ALIAS={SSV:'SHINHAN',SHINHAN:'SHINHAN',MAS:'MIRAE',MIRAE:'MIRAE',VCSC:'VIETCAP',VCI:'VIETCAP',VIETCAP:'VIETCAP',HCM:'HSC',HSC:'HSC',
   VND:'VNDIRECT',VNDIRECT:'VNDIRECT',VDSC:'RONGVIET',VDS:'RONGVIET',BSC:'BSC',BSI:'BSC',MBKE:'MAYBANK',MSVN:'MAYBANK',MAYBANK:'MAYBANK',
@@ -322,6 +412,7 @@ const FIRM_RE=[[/shinhan/i,'SHINHAN'],[/mirae/i,'MIRAE'],[/vietcap|bản việt/
   [/maybank/i,'MAYBANK'],[/yuanta/i,'YUANTA'],[/kb việt nam/i,'KBSV'],[/thành phố hồ chí minh/i,'HSC'],[/bảo việt/i,'BVSC'],[/agribank|agriseco/i,'AGRISECO']];
 function firmKey(src,full){const s=String(src||'').trim().toUpperCase().replace(/\s+/g,'');if(FIRM_ALIAS[s])return FIRM_ALIAS[s];
   for(const [re,k] of FIRM_RE)if(re.test(full||'')||re.test(src||''))return k;return s||'?'}
+const toTime=d=>{const [a,b,c]=String(d).split('/').map(Number);return Date.UTC(c,b-1,a)};
 // Gộp báo cáo CafeF vào danh sách Simplize (bỏ báo cáo trùng: cùng CTCK, ngày lệch ≤ 4 ngày)
 function mergeReps(simp,cf){
   if(simp==null&&!(cf&&cf.length))return simp;
@@ -334,9 +425,8 @@ function getCafef(){
   if(!cafefP)cafefP=fetch('/api/cafef',{credentials:'same-origin'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{cafefData=Array.isArray(d)?d:[];return cafefData});
   return cafefP}
 function recClass(s){s=String(s||'').trim().toUpperCase();if(REC_POS.includes(s))return 1;if(REC_NEG.includes(s))return -1;if(REC_NEU.includes(s))return 0;return null}
-const toTime=d=>{const [a,b,c]=String(d).split('/').map(Number);return Date.UTC(c,b-1,a)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const FUND={buy:{t:'★ Đồng thuận MUA',k:3},pos:{t:'◐ Tích cực',k:2},neu:{t:'○ Trung lập',k:1},over:{t:'○ Đã vượt giá MT',k:1},
+const FUND={buy:{t:'Đồng thuận MUA',k:3},pos:{t:'◐ Tích cực',k:2},neu:{t:'○ Trung lập',k:1},over:{t:'○ Đã vượt giá MT',k:1},
   none:{t:'Chưa có báo cáo',k:0},loading:{t:'Đang tải…',k:-1},error:{t:'—',k:-1},local:{t:'—',k:-1}};
 function fundOf(reps,price){
   if(reps===undefined)return {state:'loading'};
@@ -356,91 +446,127 @@ function fundOf(reps,price){
   return {state,reps:sorted,firms,n:firms.length,pos,neu,neg,tpAvg,upside};
 }
 async function loadReports(g){
-  const C=cache[g];
-  if(!location.protocol.startsWith('http')){C.reports={};C.repLocal=true;if(g===cur)recompute();return}
+  const D=data[g];
+  if(!location.protocol.startsWith('http')){D.reports={};D.repLocal=true;recompute();return}
   try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);
-    const [r]=await Promise.all([fetch('/api/reports?syms='+C.syms.join(','),{credentials:'same-origin',signal:ctl.signal}),getCafef()]);clearTimeout(tm);
-    if(!r.ok)throw 0;C.reports=await r.json()}
-  catch(e){C.reports={};C.repErr=true;await getCafef()}
-  if(g===cur)recompute();
+    const [r]=await Promise.all([fetch('/api/reports?syms='+D.syms.join(','),{credentials:'same-origin',signal:ctl.signal}),getCafef()]);clearTimeout(tm);
+    if(!r.ok)throw 0;D.reports=await r.json()}
+  catch(e){D.reports={};D.repErr=true;await getCafef()}
+  recompute();
 }
 
-function spark(c){const d=c.slice(-60),mn=Math.min(...d),mx=Math.max(...d),W=90,H=24;
-  const pts=d.map((x,i)=>(i*(W/(d.length-1))).toFixed(1)+','+(H-2-(x-mn)/(mx-mn||1)*(H-4)).toFixed(1)).join(' ');
-  return `<svg width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
+// ---------- Tính lại toàn bộ ----------
+function recompute(){
+  allRows=[];
+  for(const g of ORDER){const D=data[g];if(!D)continue;
+    D.market=marketOf(g);
+    for(const s of D.syms){
+      const raw=D.raw[s];
+      if(raw instanceof Error){allRows.push({sym:s,g,err:true,msg:raw.message||'lỗi tải'});continue}
+      const r=analyze(s,raw,g,D.market);
+      r.fund=D.repLocal?{state:'local'}:!D.reports?{state:'loading'}:
+        fundOf(mergeReps(D.repErr||D.reports[s]===undefined?null:D.reports[s],(cafefData||[]).filter(x=>x.sym===s)),r.price);
+      r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9;
+      allRows.push(r)}}
+  renderAll();
+  if($('dlg').open&&openSym){const r=allRows.find(x=>x.sym===openSym);if(r&&!r.err)$('dReports').innerHTML=reportsHtml(r)}
+}
+const viewRows=()=>allRows.filter(r=>view==='ALL'||r.g===view);
+function renderAll(){renderIdx();renderStatus();renderHL();render()}
 
+function sparkSvg(arr,W,H,color){const d=arr.slice(-60),mn=Math.min(...d),mx=Math.max(...d);
+  const pts=d.map((x,i)=>(i*(W/(d.length-1))).toFixed(1)+','+(H-2-(x-mn)/(mx-mn||1)*(H-4)).toFixed(1)).join(' ');
+  return `<svg width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+
+function renderIdx(){
+  $('idx').innerHTML=ORDER.map(g=>{const G=GROUPS[g],D=data[g],m=D&&D.market;
+    if(!m)return `<div class="icard${view===g?' on':''}" data-g="${g}"><div class="nm">${G.indexName}</div><div class="val muted">${D?'—':'Đang tải…'}</div></div>`;
+    const cc=chgCls(m.chg);
+    return `<div class="icard${view===g?' on':''}" data-g="${g}" title="Xem riêng ${G.name}">
+      <div class="nm">${G.indexName} · ${G.ex}</div>
+      <div><span class="val">${m.last.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span> <span class="chg ${cc}">${arrow(cc)} ${pct(m.chg)}</span></div>
+      <div class="trend">${m.aboveMA50?'✓ Trên MA50 – thuận lợi':'✗ Dưới MA50 – thận trọng'}</div>
+      ${sparkSvg(m.closes,96,40,m.aboveMA50?'var(--c-up)':'var(--c-down)')}</div>`}).join('');
+}
+function renderStatus(){
+  const any=allRows.find(r=>!r.err&&r.live);
+  const pending=ORDER.filter(g=>!data[g]).map(g=>GROUPS[g].name);
+  let h='';
+  if(pending.length)h+=`<span>⏳ Đang tải ${pending.join(', ')}…</span>`;
+  if(any)h+=`<label><input type="checkbox" id="liveChk" ${includeLive?'checked':''}> Phiên hôm nay đang giao dịch – ${includeLive?'đang tính cả giá trong phiên':'tín hiệu tính theo phiên đóng cửa '+ddmm(any.full.t[any.full.t.length-2])}</label>`;
+  if(loadedAt)h+=`<span>Cập nhật lúc ${loadedAt.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} ${loadedAt.toLocaleDateString('vi-VN')}</span>`;
+  $('status').innerHTML=h;
+  const c=$('liveChk');if(c)c.onchange=e=>{includeLive=e.target.checked;recompute()};
+}
+
+// ---------- Khu mã nổi bật ----------
+const HL=[
+  {k:'hot',title:'<span class="star">★</span> Điểm kỹ thuật ≥ 70',desc:'Xu hướng, breakout và động lượng tốt, thanh khoản đủ',
+    test:isHot,sort:(a,b)=>b.score-a.score,m:r=>r.score+' điểm'+(r.tags.includes('breakout')?' · Breakout':r.tags.includes('trend')?' · Xu hướng':'')},
+  {k:'fund',title:'<span class="star">★</span> Đồng thuận MUA (CTCK)',desc:'≥ 2 CTCK, ≥ 2/3 tích cực, tiềm năng ≥ 15%',
+    test:isFund,sort:(a,b)=>b.fund.upside-a.fund.upside,m:r=>`MT ${vnd(r.fund.tpAvg)} · ${pct(r.fund.upside)}`},
+  {k:'both',title:'Kỹ thuật + Cơ bản',desc:'Đồng thuận MUA và từ 50 điểm kỹ thuật',
+    test:isBoth,sort:(a,b)=>b.score-a.score,m:r=>`${r.score} điểm · ${pct(r.fund.upside)}`}];
+function renderHL(){
+  const rows=viewRows();
+  $('hlScope').textContent=view==='ALL'?'cả 3 sàn':GROUPS[view].name;
+  const fundLoading=ORDER.some(g=>data[g]&&!data[g].reports);
+  const fundLocal=ORDER.some(g=>data[g]&&data[g].repLocal);
+  $('hl').innerHTML=HL.map(h=>{
+    const list=rows.filter(h.test).sort(h.sort),show=list.slice(0,6);
+    const needFund=h.k!=='hot';
+    let body;
+    if(needFund&&fundLocal)body='<div class="empty">Dữ liệu báo cáo CTCK chỉ có khi mở trang trên web.</div>';
+    else if(!list.length)body=`<div class="empty">${needFund&&fundLoading?'Đang tải báo cáo CTCK…':'Hôm nay chưa có mã nào đạt.'}</div>`;
+    else body='<div class="picks">'+show.map(r=>{const pc=pcls(r);return `<button class="pick" data-s="${r.sym}">
+      <span class="ps ${pc}">${r.sym}</span><span class="pe">${GROUPS[r.g].ex}</span><span class="pm">${h.m(r)}</span><span class="pc ${pc}">${arrow(pc)} ${pct(r.chg)}</span></button>`}).join('')+'</div>'+
+      (list.length>show.length?`<button class="more" data-f="${h.k}">+ ${list.length-show.length} mã nữa – xem trong bảng →</button>`:list.length?`<button class="more" data-f="${h.k}">Lọc trong bảng →</button>`:'');
+    return `<div class="hcard"><h3><span>${h.title}</span><span class="cnt">${list.length}</span></h3><div class="desc">${h.desc}</div>${body}</div>`}).join('');
+}
+
+// ---------- Bảng ----------
 function render(){
   const q=$('q').value.trim().toUpperCase();
-  let list=rows.filter(r=>!r.err&&(!q||r.sym.includes(q)));
+  const rowsV=viewRows();
+  let list=rowsV.filter(r=>!r.err&&(!q||r.sym.includes(q)));
   if(filter==='hot')list=list.filter(isHot);
-  else if(filter==='fund')list=list.filter(r=>r.fund.state==='buy');
-  else if(filter==='both')list=list.filter(r=>r.fund.state==='buy'&&!r.illiquid&&r.score>=50);
+  else if(filter==='fund')list=list.filter(isFund);
+  else if(filter==='both')list=list.filter(isBoth);
   else if(filter!=='all')list=list.filter(r=>r.tags.includes(filter));
   list.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir});
-  const errs=rows.filter(r=>r.err);
-  let html=list.map(r=>{const show=showLv(r);return `<tr data-s="${r.sym}">
-    <td class="l sym">${r.sym}</td>
-    <td>${vnd(r.price)}</td>
-    <td class="${r.chg>0?'up':r.chg<0?'down':''}">${r.chg>0?'▲':r.chg<0?'▼':''} ${pct(r.chg)}</td>
-    <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b> <span class="rate muted">${rating(r)}</span></span></td>
-    <td class="l">${r.tags.filter(t=>t!=='illiquid').map(t=>`<span class="tag">${TAGNAME[t]}</span>`).join('')||'<span class="muted">—</span>'}</td>
-    <td class="l">${r.fund.state==='buy'||r.fund.state==='pos'?'<b>'+FUND[r.fund.state].t+'</b>':'<span class="muted">'+FUND[r.fund.state].t+'</span>'}${r.fund.n?` <span class="muted">· ${r.fund.n} CTCK</span>`:''}</td>
-    <td>${r.fund.tpAvg?vnd(r.fund.tpAvg):'—'}</td>
-    <td class="${r.fund.upside>0?'up':r.fund.upside<0?'down':''}">${r.fund.upside!=null?pct(r.fund.upside):'—'}</td>
+  const errs=rowsV.filter(r=>r.err);
+  let html=list.map(r=>{const show=showLv(r),pc=pcls(r),f=r.fund;
+    const fundCell=f.state==='buy'?`<span class="fund-buy"><span class="star">★</span> ${FUND.buy.t}</span>`:f.state==='pos'?`<b>${FUND.pos.t}</b>`:`<span class="muted">${FUND[f.state].t}</span>`;
+    return `<tr data-s="${r.sym}">
+    <td class="l sym ${pc}">${r.sym}</td>
+    <td class="l"><span class="ex">${r.ex}</span></td>
+    <td class="${pc}">${vnd(r.price)}</td>
+    <td class="${pc}">${arrow(pc)} ${pct(r.chg)}</td>
+    <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b><span class="small muted">${rating(r)}</span></span></td>
+    <td class="l">${r.tags.filter(t=>t!=='illiquid').map(t=>`<span class="tag ${t}">${TAGNAME[t]}</span>`).join('')||'<span class="muted">—</span>'}</td>
+    <td class="l">${fundCell}${f.n?` <span class="small muted">· ${f.n} CTCK</span>`:''}</td>
+    <td>${f.tpAvg?vnd(f.tpAvg):'—'}</td>
+    <td class="${f.upside!=null?chgCls(f.upside):''}">${f.upside!=null?pct(f.upside):'—'}</td>
     <td>${num(r.rsi)}</td>
     <td>${num(r.volRatio,2)}</td>
     <td>${num(r.val20,r.val20<10?1:0)}</td>
-    <td>${show?vnd(r.buyLow)+' – '+vnd(r.buyHigh):'—'}</td>
-    <td>${show?vnd(r.sl):'—'}</td>
-    <td>${show?vnd(r.tp):'—'}</td>
-    <td class="l">${spark(r.full.c)}</td></tr>`}).join('');
-  if(!list.length)html=`<tr><td colspan="15" class="msg">Không có mã nào khớp bộ lọc.</td></tr>`;
-  if(errs.length)html+=`<tr><td colspan="15" class="l muted" style="font-size:13px;white-space:normal">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
+    <td>${show?vnd(r.buyLow)+' – '+vnd(r.buyHigh):'<span class="muted">—</span>'}</td>
+    <td>${show?vnd(r.sl):'<span class="muted">—</span>'}</td>
+    <td>${show?vnd(r.tp):'<span class="muted">—</span>'}</td>
+    <td class="l">${sparkSvg(r.full.c,88,24,'var(--s1)')}</td></tr>`}).join('');
+  if(!rowsV.length)html=`<tr><td colspan="16" class="msg">Đang tải dữ liệu…</td></tr>`;
+  else if(!list.length)html=`<tr><td colspan="16" class="msg">Không có mã nào khớp bộ lọc.</td></tr>`;
+  if(errs.length)html+=`<tr><td colspan="16" class="l muted small" style="white-space:normal;cursor:default">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
   $('tbody').innerHTML=html;
   document.querySelectorAll('th[data-k]').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'');if(th.dataset.k===sortK)th.textContent+=sortDir<0?' ▼':' ▲'});
+  const notes=ORDER.filter(g=>data[g]&&(view==='ALL'||view===g)).map(g=>data[g].note);
+  const anyLocal=ORDER.some(g=>data[g]&&data[g].repLocal),anyErr=ORDER.some(g=>data[g]&&data[g].repErr);
+  $('listNote').textContent=notes.join(' ')+(anyLocal?' Dữ liệu báo cáo CTCK chỉ có khi mở trang trên web.':anyErr?' Chưa tải được một phần dữ liệu báo cáo CTCK, bấm "Cập nhật giá" để thử lại.':'');
 }
 
-function renderMarket(){
-  const G=GROUPS[cur];
-  if(!market){$('market').innerHTML=`<span class="muted">Không tải được ${G.indexName}.</span>`;return}
-  const m=market;
-  $('market').innerHTML=`<div><div class="sub">${G.indexName}</div><span class="big">${m.last.toLocaleString('vi-VN',{maximumFractionDigits:2})}</span>
-    <span class="${m.chg>0?'up':'down'}"> ${m.chg>0?'▲':'▼'} ${pct(m.chg)}</span></div>
-    <div><div class="sub">Xu hướng thị trường</div><b>${m.aboveMA50?'✓ Trên MA50 – thuận lợi':'✗ Dưới MA50 – thận trọng'}</b> <span class="muted">(MA50: ${m.ma50.toLocaleString('vi-VN',{maximumFractionDigits:0})})</span></div>
-    <div><div class="sub">Số mã đáng chú ý (≥ 70 điểm)</div><b>${rows.filter(isHot).length}</b> / ${rows.filter(r=>!r.err).length}</div>
-    <div><div class="sub">Đồng thuận MUA (CTCK)</div><b>${cache[cur].reports&&!cache[cur].repLocal?rows.filter(r=>!r.err&&r.fund.state==='buy').length:'—'}</b></div>
-    <div><div class="sub">Cập nhật lúc</div>${cache[cur].time.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} ${cache[cur].time.toLocaleDateString('vi-VN')}</div>`;
-  if(liveInfo){
-    $('liveNote').innerHTML=`<label class="live"><input type="checkbox" id="liveChk" ${includeLive?'checked':''}> Phiên hôm nay đang giao dịch. ${includeLive?'Đang tính cả giá trong phiên (khối lượng chưa đủ phiên).':'Tín hiệu đang tính theo phiên đã đóng cửa '+liveInfo+'. Tích để tính cả phiên đang chạy.'}</label>`;
-    $('liveChk').onchange=e=>{includeLive=e.target.checked;recompute()};
-  } else $('liveNote').innerHTML='';
-}
-
-function recompute(){
-  const C=cache[cur];raw=C.raw;const IX=GROUPS[cur].index;
-  market=null;
-  if(C.index){const b=C.index,live=sessionLive(b);const bb=(live&&!includeLive)?sliceBars(b,b.t.length-1):b;
-    const i=bb.c.length-1,ma=smaArr(bb.c,50)[i];
-    market={last:b.c[b.c.length-1],chg:b.c[b.c.length-1]/b.c[b.c.length-2]-1,ma50:ma,aboveMA50:bb.c[i]>ma};}
-  rows=C.syms.map(s=>raw[s] instanceof Error?{sym:s,err:true,msg:raw[s].message||'lỗi tải'}:analyze(s,raw[s]));
-  rows.forEach(r=>{if(r.err)return;
-    r.fund=C.repLocal?{state:'local'}:!C.reports?{state:'loading'}:
-      fundOf(mergeReps(C.repErr||C.reports[r.sym]===undefined?null:C.reports[r.sym],(cafefData||[]).filter(x=>x.sym===r.sym)),r.price);
-    r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9});
-  const any=rows.find(r=>!r.err&&r.live);
-  liveInfo=any?ddmm(any.full.t[any.full.t.length-2]):null;
-  $('listNote').textContent=C.note+(C.repLocal?' Dữ liệu báo cáo CTCK chỉ có khi mở trang trên web.':C.repErr?' Chưa tải được dữ liệu báo cáo CTCK, bấm "Cập nhật giá" để thử lại.':'');
-  renderMarket();render();
-  // cửa sổ chi tiết đang mở thì cập nhật phần báo cáo CTCK
-  if($('dlg').open&&openSym){const r=rows.find(x=>x.sym===openSym);if(r&&!r.err)$('dReports').innerHTML=reportsHtml(r)}
-}
-
-async function load(force){
-  const g=cur,G=GROUPS[g];
-  if(cache[g]&&!force){recompute();return}
-  if(force)cafefP=null;
-  $('reload').disabled=true;$('tbody').innerHTML='<tr><td colspan="15" class="msg">Đang tải dữ liệu…</td></tr>';
-  $('market').innerHTML=`<span class="muted">Đang tải ${G.indexName}…</span>`;$('liveNote').innerHTML='';
+// ---------- Tải dữ liệu ----------
+async function loadGroup(g){
+  const G=GROUPS[g];
   let syms=G.fallback,note=G.fbNote||G.autoNote;
   try{syms=await G.list();note=G.autoNote}catch(e){}
   const rw={};let index=null;
@@ -448,22 +574,25 @@ async function load(force){
   async function worker(){while(idx<queue.length){const s=queue[idx++];
     try{const d=await getHist(s==='#INDEX'?G.index:s);if(s==='#INDEX')index=d;else rw[s]=d}
     catch(e){if(s!=='#INDEX')rw[s]=e}}}
-  await Promise.all(Array.from({length:6},worker));
-  $('reload').disabled=false;
-  if(g!==cur)return; // người dùng đã chuyển tab
-  if(Object.values(rw).every(v=>v instanceof Error)){
-    $('tbody').innerHTML='<tr><td colspan="15" class="msg">Không kết nối được nguồn dữ liệu. Vui lòng thử lại sau.</td></tr>';
-    $('market').innerHTML='';return;
-  }
-  cache[g]={raw:rw,index,syms,note,time:new Date(),reports:null};
+  await Promise.all(Array.from({length:5},worker));
+  if(Object.values(rw).every(v=>v instanceof Error))data[g]={raw:rw,index,syms,note:G.name+': không kết nối được nguồn dữ liệu.',reports:{}};
+  else data[g]={raw:rw,index,syms,note,reports:null};
   recompute();
-  loadReports(g);
+  if(data[g].reports===null)await loadReports(g);
 }
-
-function switchTab(g){
-  if(!GROUPS[g])return;cur=g;
+async function loadAll(){
+  $('reload').disabled=true;cafefP=null;cafefData=null;data={};allRows=[];renderAll();
+  await Promise.all(ORDER.map(loadGroup));
+  loadedAt=new Date();renderStatus();
+  $('reload').disabled=false;
+}
+function setView(g){
+  view=g;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
-  return load();
+  renderAll();
+}
+function setFilter(f){
+  filter=f;document.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.f===f));render();
 }
 
 // ---------- Biểu đồ chi tiết ----------
@@ -511,51 +640,58 @@ function reportsHtml(r){
   if(f.state==='error')return '<p class="muted">Chưa tải được dữ liệu báo cáo.</p>';
   if(!f.reps||!f.reps.length)return '<p class="muted">Chưa có báo cáo phân tích nào trong 6 tháng gần nhất.</p>';
   let h='';
-  if(f.n)h+=`<p style="font-size:14px;margin:0 0 6px"><b>${FUND[f.state].t}</b> · ${f.n} CTCK: ${f.pos} tích cực, ${f.neu} trung lập, ${f.neg} tiêu cực${f.tpAvg?` · Giá MT bình quân <b>${vnd(f.tpAvg)}</b> (${pct(f.upside)} so với giá hiện tại)`:''}.</p>`;
+  if(f.n)h+=`<p style="font-size:13.5px;margin:0 0 6px"><b>${f.state==='buy'?'★ ':''}${FUND[f.state].t}</b> · ${f.n} CTCK: ${f.pos} tích cực, ${f.neu} trung lập, ${f.neg} tiêu cực${f.tpAvg?` · Giá MT bình quân <b>${vnd(f.tpAvg)}</b> (${pct(f.upside)} so với giá hiện tại)`:''}.</p>`;
   const counted=new Set((f.firms||[]).map(x=>x.src+'|'+x.d+'|'+x.title));
   h+=`<div class="tablewrap" style="margin-top:4px"><table class="reps"><thead><tr><th class="l">Ngày</th><th class="l">CTCK</th><th class="l">Khuyến nghị</th><th>Giá mục tiêu</th><th>So với giá hiện tại</th><th class="l">Báo cáo</th></tr></thead><tbody>`+
-    f.reps.map(x=>{const c=counted.has(x.src+'|'+x.d+'|'+x.title);return `<tr${c?'':' class="muted"'}><td class="l">${esc(x.d)}</td><td class="l">${c?'<b>'+esc(x.src)+'</b>':esc(x.src)}${x.from?' <span class="tag">CafeF</span>':''}</td><td class="l">${esc(x.rec||'—')}</td><td>${x.tp?vnd(x.tp/1000):'—'}</td><td>${x.tp?pct(x.tp/1000/r.price-1):'—'}</td>
+    f.reps.map(x=>{const c=counted.has(x.src+'|'+x.d+'|'+x.title);return `<tr${c?'':' class="muted"'} style="cursor:default"><td class="l">${esc(x.d)}</td><td class="l">${c?'<b>'+esc(x.src)+'</b>':esc(x.src)}${x.from?' <span class="tag cafef">CafeF</span>':''}</td><td class="l">${esc(x.rec||'—')}</td><td>${x.tp?vnd(x.tp/1000):'—'}</td><td>${x.tp?pct(x.tp/1000/r.price-1):'—'}</td>
       <td class="l" style="white-space:normal;min-width:220px">${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</td></tr>`}).join('')+
     `</tbody></table></div><p class="note">CTCK in đậm: báo cáo mới nhất của CTCK đó, được dùng để tính đồng thuận. Nguồn tổng hợp: Simplize và CafeF (nhãn CafeF; khuyến nghị/giá mục tiêu đọc tự động từ tóm tắt, nên mở báo cáo để kiểm tra).</p>`;
   return h;
 }
 
-let openSym=null;
 function openDetail(sym){
-  const r=rows.find(x=>x.sym===sym);if(!r||r.err)return;openSym=sym;
-  $('dTitle').textContent=`${r.sym} · ${r.score} điểm · ${rating(r)}`;
-  $('dSub').textContent=`Sàn ${GROUPS[cur].ex} · Giá ${vnd(r.price)} (${pct(r.chg)}) · GTGD TB20: ${num(r.val20,1)} tỷ/phiên. Tín hiệu tính theo phiên ${ddmm(r.dateUsed)}${r.live&&includeLive?' (đang giao dịch)':''}.`;
+  const r=allRows.find(x=>x.sym===sym);if(!r||r.err)return false;openSym=sym;
+  const pc=pcls(r);
+  $('dTitle').innerHTML=`<span class="${pc}">${r.sym}</span> <span class="ex">${r.ex}</span> · ${r.score} điểm · ${rating(r)}`;
+  $('dSub').innerHTML=`Giá <b class="${pc}">${vnd(r.price)} ${arrow(pc)} ${pct(r.chg)}</b> · GTGD TB20: ${num(r.val20,1)} tỷ/phiên · tín hiệu tính theo phiên ${ddmm(r.dateUsed)}${r.live&&includeLive?' (đang giao dịch)':''}`;
   $('dChecks').innerHTML=r.checks.map(x=>`<li><span>${x.pts>0?'✓':'✗'} ${x.label}</span><b>${x.pts}/${x.max}</b></li>`).join('')+`<li><span><b>Tổng</b></span><b>${r.score}/100</b></li>`;
   const show=showLv(r);
-  history.replaceState(null,'',cur==='VN30'?'#'+r.sym:'#'+cur+'/'+r.sym);
+  history.replaceState(null,'','#'+r.sym);
   $('dLevels').innerHTML=r.illiquid?'<span class="muted">Thanh khoản thấp (dưới 1 tỷ đồng/phiên) – không gợi ý mức giá vì khó mua/bán đúng giá.</span>':show?`<span>Vùng mua</span><b>${vnd(r.buyLow)} – ${vnd(r.buyHigh)}</b>
     <span>Cắt lỗ</span><b>${vnd(r.sl)} (${pct(r.sl/r.closeUsed-1)})</b>
     <span>Mục tiêu</span><b>${vnd(r.tp)} (${pct(r.tp/r.closeUsed-1)})</b>
     <span>ATR 14</span><b>${vnd(r.atr)}</b>`:'<span class="muted">Dưới 50 điểm – chưa đủ tín hiệu để gợi ý mức giá.</span>';
   $('dNote').textContent=r.tags.includes('oversold')?'Bắt đáy là kiểu giao dịch ngược xu hướng, rủi ro cao hơn: nên giải ngân nhỏ và tuân thủ cắt lỗ.':r.tags.includes('hot')?'RSI cao: giá đã tăng nóng, có thể chờ nhịp điều chỉnh về vùng mua.':'Mức giá chỉ là tham khảo theo công thức, hãy kết hợp phân tích cơ bản và tin tức.';
   $('dReports').innerHTML=reportsHtml(r);
-  $('dlg').showModal();chart(r);
+  if(!$('dlg').open)$('dlg').showModal();chart(r);
+  return true;
 }
 
+// ---------- Sự kiện ----------
 $('tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-s]');if(tr)openDetail(tr.dataset.s)});
+$('hl').addEventListener('click',e=>{
+  const p=e.target.closest('.pick');if(p){openDetail(p.dataset.s);return}
+  const m=e.target.closest('.more');if(m){setFilter(m.dataset.f);$('tablePanel').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('idx').addEventListener('click',e=>{const c=e.target.closest('.icard');if(c)setView(view===c.dataset.g?'ALL':c.dataset.g)});
 $('dClose').onclick=()=>$('dlg').close();
-$('dlg').addEventListener('close',()=>history.replaceState(null,'',location.pathname));
+$('dlg').addEventListener('close',()=>{openSym=null;history.replaceState(null,'',location.pathname+(view!=='ALL'?'#'+view:''))});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f)});
 $('q').addEventListener('input',render);
-document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='sym')?1:-1}render()});
-$('reload').onclick=()=>load(true);
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&b.dataset.g!==cur){$('q').value='';switchTab(b.dataset.g)}});
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='sym'||k==='g')?1:-1}render()});
+$('reload').onclick=loadAll;
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&b.dataset.g!==view)setView(b.dataset.g)});
 (async()=>{
   // giữ lại mã đang xem sau khi đăng nhập
   const sh=sessionStorage.getItem('h');if(sh){sessionStorage.removeItem('h');if(!location.hash)history.replaceState(null,'',sh)}
   if(document.body.dataset.auth)$('logout').hidden=false;   // chỉ hiện khi trang có mật khẩu
-  // link dạng #VIC (VN30), #HNX30/CEO hoặc #UPCOM/ACV
+  // link dạng #HPG, #UPCOM, #UPCOM/ABB (link cũ #HNX30/CEO vẫn dùng được)
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
-  let g='VN30',s=h;if(h.includes('/'))[g,s]=h.split('/');
-  if(!GROUPS[g])g='VN30';
-  await switchTab(g);
-  if(s&&cache[g])openDetail(s);
+  let g='ALL',s=h;if(h.includes('/'))[g,s]=h.split('/');else if(GROUPS[h]){g=h;s=''}
+  if(GROUPS[g])setView(g);
+  // mở chi tiết ngay khi mã đó tải xong
+  if(s){const iv=setInterval(()=>{if(openDetail(s)||Object.keys(data).length===3)clearInterval(iv)},400)}
+  await loadAll();
 })();
 </script>
 </body>
