@@ -522,7 +522,7 @@ function renderIdx(){
     const cc=chgCls(m.chg);
     return `<div class="icard${view===g?' on':''}" data-g="${g}" title="Xem riêng ${G.name}">
       <div class="nm">${G.indexName} · ${G.ex}</div>
-      <div><span class="val">${m.last.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span> <span class="chg ${cc}">${arrow(cc)} ${pct(m.chg)}</span></div>
+      <div><span class="val ${cc}">${m.last.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span> <span class="chg ${cc}">${arrow(cc)} ${pct(m.chg)}</span></div>
       <div class="trend">${m.aboveMA50?'✓ Trên MA50 – thuận lợi':'✗ Dưới MA50 – thận trọng'}</div>
       ${sparkSvg(m.closes,96,40,m.aboveMA50?'var(--c-up)':'var(--c-down)')}</div>`}).join('');
 }
