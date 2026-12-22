@@ -132,6 +132,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .dhead h2{margin:0;font-size:19px}
 .dbody{padding:4px 18px 18px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin:6px 0}
+.legend span.candle-lg::before{display:none}
+.candle-lg i{display:inline-block;width:6px;height:11px;margin-right:2px;vertical-align:-1px;border-radius:1px}
 .legend span::before{content:"";display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;background:var(--c)}
 .chartbox{position:relative}
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -259,7 +261,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button id="dClose" aria-label="Đóng">✕</button>
   </div>
   <div class="dbody">
-    <div class="legend"><span style="--c:var(--s1)">Giá đóng cửa</span><span style="--c:var(--s2)">MA20</span><span style="--c:var(--s3)">MA50</span></div>
+    <div class="legend"><span class="candle-lg"><i style="background:var(--c-up)"></i><i style="background:var(--c-down)"></i> Nến ngày (tăng / giảm)</span><span style="--c:var(--s2)">MA20</span><span style="--c:var(--s3)">MA50</span></div>
     <div class="chartbox" id="chart"></div>
     <div class="chartbox" id="vchart"></div>
     <div class="legend" style="margin-top:2px"><span style="--c:var(--s1)">MACD</span><span style="--c:var(--s2)">Đường tín hiệu</span><span class="muted">Cột: histogram (xanh dương / đỏ)</span></div>
@@ -682,11 +684,13 @@ function setFilter(f){
 
 // ---------- Biểu đồ chi tiết ----------
 function chart(r){
-  const N=120,b=r.b,n=b.c.length,s=Math.max(0,n-N);
-  const t=b.t.slice(s),c=b.c.slice(s),m20=r.ma20.slice(s),m50=r.ma50.slice(s),v=b.v.slice(s);
-  const box=$('chart'),W=box.clientWidth||800,H=280,ml=6,mr=62,mt=10,mb=22,pw=W-ml-mr,ph=H-mt-mb;
+  // dùng toàn bộ nến (kể cả phiên đang giao dịch) để vẽ; MA/MACD của nến chưa đóng cửa để trống
+  const b=r.full,n=b.c.length,N=100,s=Math.max(0,n-N);
+  const padA=a=>{const o=a.slice();while(o.length<n)o.push(null);return o.slice(s)};
+  const t=b.t.slice(s),o=b.o.slice(s),hi=b.h.slice(s),lo=b.l.slice(s),c=b.c.slice(s),m20=padA(r.ma20),m50=padA(r.ma50),v=b.v.slice(s);
+  const box=$('chart'),W=box.clientWidth||800,H=300,ml=6,mr=62,mt=10,mb=22,pw=W-ml-mr,ph=H-mt-mb;
   const show=showLv(r);
-  const vals=[...c,...m20.filter(x=>x),...m50.filter(x=>x)];if(show)vals.push(r.sl,r.tp);
+  const vals=[...hi,...lo,...m20.filter(x=>x),...m50.filter(x=>x)];if(show)vals.push(r.sl,r.tp);
   let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*0.05;mn-=pad;mx+=pad;
   const X=i=>ml+i*(pw/(c.length-1)),Y=y=>mt+(mx-y)/(mx-mn)*ph;
   const line=(a,col)=>{let d='';a.forEach((y,i)=>{if(y==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1)});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`};
@@ -700,15 +704,22 @@ function chart(r){
     g+=hl(r.sl,'Cắt lỗ')+hl(r.tp,'Mục tiêu');
   }
   g+=`<line x1="${ml}" x2="${ml+pw}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--axis)"/>`;
-  g+=line(m50,'var(--s3)')+line(m20,'var(--s2)')+line(c,'var(--s1)');
-  g+=`<line id="xh" y1="${mt}" y2="${mt+ph}" stroke="var(--ink2)" visibility="hidden"/><circle id="xd" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  // nến: thân từ giá mở cửa đến đóng cửa, râu từ thấp nhất đến cao nhất
+  const cw=Math.max(1,Math.min(10,pw/c.length*0.65));
+  // giá mở = đóng (vd tăng trần cả phiên) → so với phiên trước
+  const ccol=i=>{const base=c[i]!==o[i]?o[i]:(i>0?c[i-1]:o[i]);return c[i]>base?'var(--c-up)':c[i]<base?'var(--c-down)':'var(--c-ref)'};
+  g+=c.map((x,i)=>{const col=ccol(i),xx=X(i).toFixed(1),top=Y(Math.max(o[i],x)),bot=Y(Math.min(o[i],x));
+    return `<line x1="${xx}" x2="${xx}" y1="${Y(hi[i]).toFixed(1)}" y2="${Y(lo[i]).toFixed(1)}" stroke="${col}" stroke-width="1"/>`+
+      `<rect x="${(X(i)-cw/2).toFixed(1)}" width="${cw.toFixed(1)}" y="${top.toFixed(1)}" height="${Math.max(1,bot-top).toFixed(1)}" fill="${col}"/>`}).join('');
+  g+=line(m50,'var(--s3)')+line(m20,'var(--s2)');
+  g+=`<line id="xh" y1="${mt}" y2="${mt+ph}" stroke="var(--ink2)" stroke-dasharray="3 3" visibility="hidden"/>`;
   box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Biểu đồ giá ${r.sym}">${g}<rect x="${ml}" y="0" width="${pw}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>`;
   // khối lượng
   const VH=70,vmx=Math.max(...v),bw=Math.max(1,pw/v.length-2);
-  let vg=v.map((x,i)=>`<rect x="${(X(i)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${(VH-14-x/vmx*(VH-20)).toFixed(1)}" height="${(x/vmx*(VH-20)).toFixed(1)}" rx="1" fill="${i===v.length-1?'var(--s1)':'var(--axis)'}"/>`).join('');
+  let vg=v.map((x,i)=>`<rect x="${(X(i)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${(VH-14-x/vmx*(VH-20)).toFixed(1)}" height="${(x/vmx*(VH-20)).toFixed(1)}" rx="1" fill="${ccol(i)}" opacity=".55"/>`).join('');
   $('vchart').innerHTML=`<svg width="${W}" height="${VH}" aria-hidden="true">${vg}<line x1="${ml}" x2="${ml+pw}" y1="${VH-14}" y2="${VH-14}" stroke="var(--axis)"/><text x="${ml+pw+6}" y="${VH-16}" font-size="11" fill="var(--ink2)">Khối lượng</text></svg>`;
   // MACD
-  const mm=r.macd.m.slice(s),ms=r.macd.s.slice(s),mh=r.macd.h.slice(s),MH=90,mpad=6;
+  const mm=padA(r.macd.m),ms=padA(r.macd.s),mh=padA(r.macd.h),MH=90,mpad=6;
   const mv=[...mm,...ms,...mh].filter(x=>x!=null);const mabs=Math.max(...mv.map(Math.abs))||1;
   const MY=y=>mpad+(mabs-y)/(2*mabs)*(MH-2*mpad);
   const mline=(a,col)=>{let d='';a.forEach((y,i)=>{if(y==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+','+MY(y).toFixed(1)});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>`};
@@ -716,15 +727,15 @@ function chart(r){
   mg+=mh.map((x,i)=>x==null?'':`<rect x="${(X(i)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${Math.min(MY(x),MY(0)).toFixed(1)}" height="${Math.max(1,Math.abs(MY(x)-MY(0))).toFixed(1)}" rx="1" fill="${x>=0?'var(--s1)':'var(--c-down)'}" opacity=".45"/>`).join('');
   mg+=mline(ms,'var(--s2)')+mline(mm,'var(--s1)');
   $('mchart').innerHTML=`<svg width="${W}" height="${MH}" role="img" aria-label="Biểu đồ MACD ${r.sym}">${mg}</svg>`;
-  const hit=$('hit'),tip=$('tip'),xh=$('xh'),xd=$('xd');
+  const hit=$('hit'),tip=$('tip'),xh=$('xh');
   const move=e=>{const rc=hit.getBoundingClientRect();const px=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;
     const i=Math.max(0,Math.min(c.length-1,Math.round(px/(pw/(c.length-1)))));
     xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.setAttribute('visibility','visible');
-    xd.setAttribute('cx',X(i));xd.setAttribute('cy',Y(c[i]));xd.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${ddmm(t[i])}</b><br>Đóng cửa: ${vnd(c[i])}<br>MA20: ${vnd(m20[i])}<br>MA50: ${vnd(m50[i])}<br>KL: ${v[i].toLocaleString('vi-VN')}<br>MACD: ${num(mm[i],2)} · Tín hiệu: ${num(ms[i],2)}`;
+    const prev=i>0?c[i-1]:null,cc=prev?chgCls(c[i]-prev):'';
+    tip.innerHTML=`<b>${ddmm(t[i])}</b>${prev?` <span class="${cc}">${pct(c[i]/prev-1)}</span>`:''}<br>Mở: ${vnd(o[i])} · Cao: ${vnd(hi[i])}<br>Thấp: ${vnd(lo[i])} · Đóng: <b class="${cc}">${vnd(c[i])}</b><br>MA20: ${vnd(m20[i])}<br>MA50: ${vnd(m50[i])}<br>KL: ${v[i].toLocaleString('vi-VN')}<br>MACD: ${num(mm[i],2)} · Tín hiệu: ${num(ms[i],2)}`;
     tip.style.display='block';const left=X(i)+12;tip.style.left=(left+tip.offsetWidth>W?X(i)-tip.offsetWidth-12:left)+'px';tip.style.top='10px'};
   hit.addEventListener('mousemove',move);hit.addEventListener('touchmove',move,{passive:true});
-  hit.addEventListener('mouseleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden')});
+  hit.addEventListener('mouseleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden')});
 }
 
 function reportsHtml(r){
