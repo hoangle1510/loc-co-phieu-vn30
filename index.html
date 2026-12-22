@@ -29,6 +29,8 @@ button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var
 button:disabled{opacity:.5;cursor:default}
 .muted{color:var(--ink2)}.small{font-size:12.5px}
 /* màu theo quy ước bảng điện */
+@keyframes flash{from{background:var(--accentSoft)}to{background:transparent}}
+td.flash{animation:flash 2s ease-out}
 .c-up{color:var(--c-up)}.c-down{color:var(--c-down)}.c-ref{color:var(--c-ref)}.c-ceil{color:var(--c-ceil)}.c-floor{color:var(--c-floor)}
 
 /* đầu trang */
@@ -293,6 +295,41 @@ const GROUPS={
     fbNote:'UPCoM: 30 mã vốn hóa lớn nhất theo xếp hạng ngày 21/12/2026 (không lấy được bảng xếp hạng mới).'}
 };
 let view='ALL',data={},allRows=[],filter='all',sortK='score',sortDir=-1,includeLive=false,openSym=null,loadedAt=null;
+// ---------- Tự cập nhật giá mỗi 30 giây trong giờ giao dịch ----------
+const QUOTE='https://bgapidatafeed.vps.com.vn/getliststockdata/';
+let autoOn=localStorage.getItem('auto')!=='0',quoteAt=null,quotes={},lastPx={},refreshing=false;
+const vnNow=()=>new Date(Date.now()+7*3600e3);
+function inSession(){const n=vnNow(),d=n.getUTCDay(),m=n.getUTCHours()*60+n.getUTCMinutes();return d>=1&&d<=5&&m>=9*60&&m<=15*60+5}
+const todayT=()=>{const n=vnNow();return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())/1000};
+// ghi giá mới vào nến ngày hôm nay (hoặc thêm nến mới nếu chưa có)
+function putBar(b,t,o,h,l,c,v){const n=b.t.length-1;
+  if(b.t[n]===t){b.c[n]=c;if(h)b.h[n]=h;if(l)b.l[n]=l;if(v)b.v[n]=v}
+  else if(b.t[n]<t){b.t.push(t);b.o.push(o);b.h.push(h||c);b.l.push(l||c);b.c.push(c);b.v.push(v||0)}}
+async function refreshQuotes(){
+  if(refreshing||!ORDER.every(g=>data[g]))return;refreshing=true;
+  try{
+    const T=todayT(),to=Math.floor(Date.now()/1000);
+    // 3 chỉ số: lấy vài phiên gần nhất
+    await Promise.all(ORDER.map(async g=>{const D=data[g];if(!D.index)return;
+      try{const j=await (await fetch(`${API}?symbol=${GROUPS[g].index}&resolution=D&from=${to-6*86400}&to=${to}`)).json();
+        if(j.s==='ok'&&j.t.length){const k=j.t.length-1;putBar(D.index,j.t[k],j.o[k],j.h[k],j.l[k],j.c[k],j.v[k])}}catch(e){}}));
+    // hôm nay có giao dịch không (tránh ngày nghỉ lễ)
+    const open=ORDER.some(g=>data[g].index&&data[g].index.t[data[g].index.t.length-1]===T);
+    const syms=[];for(const g of ORDER){const D=data[g];for(const s of D.syms)if(D.raw[s]&&!(D.raw[s] instanceof Error))syms.push({g,s})}
+    const parts=[];for(let k=0;k<syms.length;k+=40)parts.push(syms.slice(k,k+40));
+    const res=await Promise.all(parts.map(p=>fetch(QUOTE+p.map(x=>x.s).join(',')).then(r=>r.json()).catch(()=>[])));
+    const where={};syms.forEach(x=>where[x.s]=x.g);
+    for(const arr of res)for(const q of (Array.isArray(arr)?arr:[])){
+      const g=where[q.sym];if(!g)continue;
+      quotes[q.sym]={r:+q.r,c:+q.c,f:+q.f};
+      const lp=+q.lastPrice;if(!(lp>0)||!open)continue;
+      putBar(data[g].raw[q.sym],T,+q.openPrice||lp,+q.highPrice||lp,+q.lowPrice||lp,lp,(+q.lot||0)*10)}
+    quoteAt=new Date();recompute();
+    if($('dlg').open&&openSym)openDetail(openSym);
+  }catch(e){}finally{refreshing=false}
+}
+setInterval(()=>{if(autoOn&&inSession()&&!document.hidden)refreshQuotes()},30000);
+document.addEventListener('visibilitychange',()=>{const last=quoteAt||loadedAt;if(!document.hidden&&autoOn&&inSession()&&last&&Date.now()-last>30000)refreshQuotes()});
 async function vpsList(k){const r=await fetch(VPS_LIST+k);const j=await r.json();if(!Array.isArray(j)||j.length<20)throw 0;return j}
 // Xếp hạng vốn hóa UPCoM: lấy qua máy chủ của trang (/api/upcom), máy chủ gọi sang Vietcap
 async function upcomList(){
@@ -418,6 +455,8 @@ function analyze(sym,full,g,mkt){
 // Màu theo bảng điện: trần / tăng / tham chiếu / giảm / sàn
 function pcls(r){
   const G=GROUPS[r.g],ref=r.ref;
+  if(r.ceilP>0&&r.floorP>0){if(r.price>=r.ceilP-1e-6)return 'c-ceil';if(r.price<=r.floorP+1e-6)return 'c-floor';
+    if(Math.abs(r.price-ref)<1e-6)return 'c-ref';return r.price>ref?'c-up':'c-down'}
   const ce=Math.floor(ref*(1+G.lim)/tickOf(G.ex,ref*(1+G.lim))+1e-6)*tickOf(G.ex,ref*(1+G.lim));
   const fl=Math.ceil(ref*(1-G.lim)/tickOf(G.ex,ref*(1-G.lim))-1e-6)*tickOf(G.ex,ref*(1-G.lim));
   if(r.price>=ce-1e-6)return 'c-ceil';if(r.price<=fl+1e-6)return 'c-floor';
@@ -502,6 +541,8 @@ function recompute(){
       const raw=D.raw[s];
       if(raw instanceof Error){allRows.push({sym:s,g,err:true,msg:raw.message||'lỗi tải'});continue}
       const r=analyze(s,raw,g,D.market);
+      // trong phiên: dùng giá tham chiếu / trần / sàn chính thức từ VPS
+      const q=quotes[s];if(q&&q.r>0&&raw.t[raw.t.length-1]===todayT()){r.ref=q.r;r.chg=r.price/q.r-1;r.ceilP=q.c;r.floorP=q.f}
       r.fund=D.repLocal?{state:'local'}:!D.reports?{state:'loading'}:
         fundOf(mergeReps(D.repErr||D.reports[s]===undefined?null:D.reports[s],(cafefData||[]).filter(x=>x.sym===s)),r.price);
       r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9;
@@ -532,9 +573,12 @@ function renderStatus(){
   let h='';
   if(pending.length)h+=`<span>⏳ Đang tải ${pending.join(', ')}…</span>`;
   if(any)h+=`<label><input type="checkbox" id="liveChk" ${includeLive?'checked':''}> Phiên hôm nay đang giao dịch – ${includeLive?'đang tính cả giá trong phiên':'tín hiệu tính theo phiên đóng cửa '+ddmm(any.full.t[any.full.t.length-2])}</label>`;
-  if(loadedAt)h+=`<span>Cập nhật lúc ${loadedAt.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} ${loadedAt.toLocaleDateString('vi-VN')}</span>`;
+  const last=quoteAt||loadedAt;
+  if(last)h+=`<span>Giá lúc <b>${last.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</b> ${last.toLocaleDateString('vi-VN')}</span>`;
+  h+=`<label><input type="checkbox" id="autoChk" ${autoOn?'checked':''}> Tự cập nhật giá mỗi 30 giây${inSession()?'':' <span class="muted">(chỉ chạy trong giờ giao dịch 9:00–15:00)</span>'}</label>`;
   $('status').innerHTML=h;
   const c=$('liveChk');if(c)c.onchange=e=>{includeLive=e.target.checked;recompute()};
+  $('autoChk').onchange=e=>{autoOn=e.target.checked;localStorage.setItem('auto',autoOn?'1':'0');if(autoOn&&inSession())refreshQuotes()};
 }
 
 // ---------- Khu mã nổi bật ----------
@@ -573,7 +617,8 @@ function render(){
   else if(filter!=='all')list=list.filter(r=>r.tags.includes(filter));
   list.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir});
   const errs=rowsV.filter(r=>r.err);
-  let html=list.map(r=>{const show=showLv(r),pc=pcls(r),f=r.fund;
+  const fl=r=>lastPx[r.sym]!=null&&lastPx[r.sym]!==r.price?' flash':'';
+  let html=list.map(r=>{const show=showLv(r),pc=pcls(r)+fl(r),f=r.fund;
     const fundCell=f.state==='buy'?`<span class="fund-buy"><span class="star">★</span> ${FUND.buy.t}</span>`:f.state==='pos'?`<b>${FUND.pos.t}</b>`:`<span class="muted">${FUND[f.state].t}</span>`;
     return `<tr data-s="${r.sym}">
     <td class="l sym ${pc}">${r.sym}</td>
@@ -596,6 +641,7 @@ function render(){
   else if(!list.length)html=`<tr><td colspan="16" class="msg">Không có mã nào khớp bộ lọc.</td></tr>`;
   if(errs.length)html+=`<tr><td colspan="16" class="l muted small" style="white-space:normal;cursor:default">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
   $('tbody').innerHTML=html;
+  rowsV.forEach(r=>{if(!r.err)lastPx[r.sym]=r.price});
   document.querySelectorAll('th[data-k]').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'');if(th.dataset.k===sortK)th.textContent+=sortDir<0?' ▼':' ▲'});
   const notes=ORDER.filter(g=>data[g]&&(view==='ALL'||view===g)).map(g=>data[g].note);
   const anyLocal=ORDER.some(g=>data[g]&&data[g].repLocal),anyErr=ORDER.some(g=>data[g]&&data[g].repErr);
@@ -619,10 +665,11 @@ async function loadGroup(g){
   if(data[g].reports===null)await loadReports(g);
 }
 async function loadAll(){
-  $('reload').disabled=true;cafefP=null;cafefData=null;data={};allRows=[];renderAll();
+  $('reload').disabled=true;cafefP=null;cafefData=null;data={};allRows=[];quotes={};lastPx={};quoteAt=null;renderAll();
   await Promise.all(ORDER.map(loadGroup));
   loadedAt=new Date();renderStatus();
   $('reload').disabled=false;
+  if(inSession())refreshQuotes();   // lấy giá tham chiếu/trần/sàn chính thức
 }
 function setView(g){
   view=g;
