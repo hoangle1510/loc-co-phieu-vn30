@@ -2,7 +2,11 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lọc cổ phiếu">
 <title>Lọc cổ phiếu – Tín hiệu trading</title>
 <style>
 :root{
@@ -22,8 +26,9 @@
   --chip:#22272d;--star:#f5b82e;}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1480px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right)) 48px max(20px,env(safe-area-inset-left))}
 a{color:var(--accent)}
 button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px}
 button:disabled{opacity:.5;cursor:default}
@@ -34,12 +39,12 @@ td.flash{animation:flash 2s ease-out}
 .c-up{color:var(--c-up)}.c-down{color:var(--c-down)}.c-ref{color:var(--c-ref)}.c-ceil{color:var(--c-ceil)}.c-floor{color:var(--c-floor)}
 
 /* đầu trang */
-header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.brand{display:flex;gap:12px;align-items:center}
-.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--s1),var(--s3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow)}
+header.top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center;min-width:0;flex:1}
+.logo{flex-shrink:0;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--s1),var(--s3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow)}
 h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--ink2);font-size:12.5px}
-.actions{display:flex;gap:10px;align-items:center}
+.actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
 .btn-primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:600;padding:8px 14px}
 
 /* chọn sàn */
@@ -67,8 +72,9 @@ h1{font-size:20px;margin:0;letter-spacing:-.01em}
 /* khu mã nổi bật */
 .sec-title{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
 .sec-title h2{font-size:16px;margin:0}
-.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:900px){.hl{grid-template-columns:minmax(0,1fr)}}
+.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:1100px){.hl{grid-template-columns:repeat(2,minmax(0,1fr))}.hl>:nth-child(3){grid-column:1/-1}.hl>:nth-child(3) .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.hl{grid-template-columns:minmax(0,1fr)}.hl>:nth-child(3) .picks{grid-template-columns:minmax(0,1fr)}}
 .hcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:120px}
 .hcard h3{font-size:14px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hcard h3 .cnt{background:var(--accentSoft);color:var(--accent);border-radius:999px;padding:0 9px;font-size:12.5px}
@@ -91,13 +97,14 @@ h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .chipbtn{border-radius:999px;padding:4px 12px;font-size:13px;background:var(--surface2)}
 .chipbtn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 input[type=search]{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--ink);width:150px}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow:auto;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px)}
 table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
 th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
-th{font-size:11.5px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface2);text-transform:uppercase;letter-spacing:.02em}
+th{font-size:11.5px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;z-index:2;background:var(--surface2);text-transform:uppercase;letter-spacing:.02em}
 th.l,td.l{text-align:left}
 td.sym,th.sym{position:sticky;left:0;background:var(--surface);z-index:1}
-th.sym{background:var(--surface2);z-index:2}
+th.sym{background:var(--surface2);z-index:3}
+td.sym,th.sym{box-shadow:inset -1px 0 0 var(--grid)}
 td.sym{font-weight:800;font-size:14.5px}
 tbody tr{cursor:pointer}
 tbody tr:hover td{background:var(--surface2)}
@@ -111,6 +118,8 @@ tbody tr:hover td{background:var(--surface2)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:1px 9px;margin-right:4px;background:var(--chip)}
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--ink3))}
 .tag.trend{--dot:var(--s1)}.tag.breakout{--dot:var(--s2)}.tag.oversold{--dot:var(--s3)}.tag.macd{--dot:#d63f8c}.tag.hot{--dot:var(--warn)}.tag.cafef{--dot:var(--s2)}
+td.tg{white-space:normal;min-width:240px;max-width:270px;line-height:1.9}
+td.tg .tag{white-space:nowrap}
 .fund-buy{font-weight:700}.fund-buy .star{margin-right:2px}
 .msg{padding:34px;text-align:center;color:var(--ink2)}
 .foot{padding:10px 14px;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
@@ -126,7 +135,7 @@ h3{font-size:14.5px;margin:0 0 6px}
 .disc{font-size:12.5px;color:var(--ink2);border-left:3px solid var(--warn);padding:9px 12px;background:var(--surface);border-radius:0 10px 10px 0;margin-top:14px}
 
 /* cửa sổ chi tiết */
-dialog{border:none;border-radius:16px;padding:0;width:min(920px,96vw);max-height:92vh;background:var(--surface);color:var(--ink)}
+dialog{border:none;border-radius:16px;padding:0;width:min(1000px,96vw);max-height:92vh;max-height:92dvh;background:var(--surface);color:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 .dhead{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 4px;gap:10px}
 .dhead h2{margin:0;font-size:19px}
@@ -139,11 +148,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 #chart{min-height:300px}
 .ctool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px}
 .ctool[hidden]{display:none}
-.seg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.seg button{background:transparent;border:0;border-right:1px solid var(--border);color:var(--ink2);font:inherit;font-size:12.5px;padding:5px 10px;cursor:pointer}
-.seg button:last-child{border-right:0}
-.seg button:hover{color:var(--ink)}
-.seg button.on{background:var(--accentSoft);color:var(--accent);font-weight:600}
+.cseg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.cseg button{background:transparent;border:0;border-right:1px solid var(--border);border-radius:0;color:var(--ink2);font:inherit;font-size:12.5px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.cseg button:last-child{border-right:0}
+.cseg button:hover{color:var(--ink)}
+.cseg button.on{background:var(--accentSoft);color:var(--accent);font-weight:600}
 .ind{position:relative}
 .ind summary{list-style:none;cursor:pointer;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--ink2)}
 .ind summary::-webkit-details-marker{display:none}
@@ -153,12 +162,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .indlist i,.clegend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle}
 .clegend{font-size:12px;line-height:1.6;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:39px;margin:0 0 2px}
 .clegend:empty{display:none}
-.seg .sh{display:none}
+.cseg .sh{display:none}
 .clegend b{color:var(--ink);font-weight:600}
 .clegend .li{white-space:nowrap;margin-right:10px}
 .clegend .li i{margin-right:4px}
 .chint{position:absolute;right:76px;bottom:34px;z-index:3;background:var(--accent);color:#fff;font-size:12px;padding:4px 9px;border-radius:6px;display:none;pointer-events:none}
-@media (max-width:600px){.clegend{font-size:11px}.seg button{padding:5px 8px}.seg .fl{display:none}.seg .sh{display:inline}}
+@media (max-width:600px){.clegend{font-size:11px}.cseg button{padding:6px 9px}.cseg .fl{display:none}.cseg .sh{display:inline}}
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .checks{list-style:none;padding:0;margin:0;font-size:13.5px}
 .checks li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--grid)}
@@ -167,6 +176,85 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .note{font-size:12.5px;color:var(--ink2);margin-top:6px}
 .reps{width:100%;font-size:12.5px}
 .reps td,.reps th{padding:5px 6px}
+
+/* ===== tối ưu theo cỡ màn hình ===== */
+.lg{display:inline}
+#tabs{display:flex;width:max-content;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.icard .vl{white-space:nowrap}
+/* máy tính bảng (iPad dọc / ngang nhỏ) */
+@media (max-width:1100px){
+  .icard svg{width:72px;height:34px}
+  .icard .val{font-size:20px}
+}
+@media (max-width:900px){
+  .icard{grid-template-columns:minmax(0,1fr)}
+  .icard .trend{grid-column:auto}
+  .icard svg{display:none}
+  .icard .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* điện thoại */
+@media (max-width:640px){
+  .wrap{padding:12px max(12px,env(safe-area-inset-right)) 32px max(12px,env(safe-area-inset-left))}
+  h1{font-size:17px}
+  .logo{width:34px;height:34px;font-size:16px;border-radius:9px}
+  .brand{gap:10px;align-items:flex-start}
+  header.top{align-items:flex-start}
+  .sub{font-size:11.5px;line-height:1.4}
+  .btn-primary{padding:8px 12px;font-size:16px}
+  .btn-primary .lg{display:none}
+  #tabs{margin-top:12px;width:auto}
+  .seg button{padding:7px 11px;font-size:14px;flex:1 0 auto}
+  #tabs button small{display:none}
+  .idx{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .icard{padding:9px 10px;border-radius:12px;gap:1px}
+  .icard .lg{display:none}
+  .icard .nm{font-size:11.5px}
+  .icard .val{font-size:16px;display:block}
+  .icard .chg{font-size:12px;display:block}
+  .icard .trend{font-size:11px}
+  .status{gap:6px 14px;font-size:12px}
+  .sec-title{margin:18px 0 8px}
+  .hcard{padding:10px 12px}
+  .pick{grid-template-columns:44px 42px minmax(0,1fr) auto;padding:7px 9px}
+  .toolbar{padding:10px;gap:8px}
+  .fgroup{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fgroup::-webkit-scrollbar{display:none}
+  .chipbtn{white-space:nowrap;flex-shrink:0;padding:6px 12px}
+  .fgroup .lbl{flex-shrink:0}
+  input[type=search]{width:100%;font-size:16px;padding:8px 14px}   /* ≥16px: iPhone không tự phóng to khi gõ */
+  table{font-size:13px}
+  th,td{padding:8px 8px}
+  td.sym{font-size:14px}
+  .bar{width:36px}
+  td .ex{font-size:10px;padding:1px 4px}
+  td .ex.vn30{margin-left:2px}
+  th,td{padding-left:7px;padding-right:7px}
+  /* cửa sổ chi tiết toàn màn hình */
+  dialog{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;inset:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+  .dhead{padding:max(12px,env(safe-area-inset-top)) 14px 4px;position:sticky;top:0;background:var(--surface);z-index:5}
+  .dhead h2{font-size:17px}
+  .dbody{padding:4px 14px 18px}
+  #dClose{min-width:40px;min-height:40px}
+  .reps{font-size:12.5px}
+}
+@media (max-width:380px){
+  .icard .val{font-size:14.5px}
+  .icard .trend{display:none}
+}
+/* màn hình lớn */
+@media (min-width:1600px){
+  .wrap{max-width:1640px}
+}
+.t-note{display:none}
+/* thiết bị cảm ứng: nút dễ bấm hơn */
+@media (pointer:coarse){
+  .m-note{display:none}.t-note{display:inline}
+  .cseg button{padding:8px 11px}
+  .ind summary{padding:8px 12px}
+  .indlist label{padding:4px 0}
+  .chipbtn{padding:7px 13px}
+}
 </style>
 </head>
 <body>
@@ -179,7 +267,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <div class="sub">160 mã: VN100 (HOSE), HNX30, UPCoM 30 · chấm điểm kỹ thuật + đồng thuận CTCK · chỉ để tham khảo, không phải khuyến nghị đầu tư</div>
       </div>
     </div>
-    <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button class="btn-primary" id="reload">↻ Cập nhật giá</button></div>
+    <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button class="btn-primary" id="reload" aria-label="Cập nhật giá">↻<span class="lg"> Cập nhật giá</span></button></div>
   </header>
 
   <div class="seg" id="tabs" role="tablist">
@@ -285,15 +373,15 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </div>
   <div class="dbody">
     <div class="ctool" id="ctool">
-      <div class="seg" id="cRange" role="group" aria-label="Khoảng thời gian"><button data-r="66">3T</button><button data-r="132" class="on">6T</button><button data-r="250">1N</button><button data-r="750">3N</button><button data-r="all">Tất cả</button></div>
+      <div class="cseg" id="cRange" role="group" aria-label="Khoảng thời gian"><button data-r="66">3T</button><button data-r="132" class="on">6T</button><button data-r="250">1N</button><button data-r="750">3N</button><button data-r="all">Tất cả</button></div>
       <details class="ind" id="cInd"><summary>Chỉ báo ▾</summary><div class="indlist" id="cIndList"></div></details>
-      <div class="seg" id="cDraw" role="group" aria-label="Công cụ vẽ"><button data-d="trend" title="Bấm 2 điểm trên biểu đồ giá">╱ <span class="fl">Đường xu hướng</span><span class="sh">Xu hướng</span></button><button data-d="hline" title="Bấm 1 điểm trên biểu đồ giá">― <span class="fl">Đường ngang</span><span class="sh">Ngang</span></button><button data-d="undo" title="Xóa nét vẽ gần nhất">↶ <span class="fl">Bỏ nét cuối</span><span class="sh">Bỏ</span></button><button data-d="clear" title="Xóa mọi nét vẽ của mã này">✕ <span class="fl">Xóa nét vẽ</span><span class="sh">Xóa</span></button></div>
+      <div class="cseg" id="cDraw" role="group" aria-label="Công cụ vẽ"><button data-d="trend" title="Bấm 2 điểm trên biểu đồ giá">╱ <span class="fl">Đường xu hướng</span><span class="sh">Xu hướng</span></button><button data-d="hline" title="Bấm 1 điểm trên biểu đồ giá">― <span class="fl">Đường ngang</span><span class="sh">Ngang</span></button><button data-d="undo" title="Xóa nét vẽ gần nhất">↶ <span class="fl">Bỏ nét cuối</span><span class="sh">Bỏ</span></button><button data-d="clear" title="Xóa mọi nét vẽ của mã này">✕ <span class="fl">Xóa nét vẽ</span><span class="sh">Xóa</span></button></div>
     </div>
     <div class="clegend" id="cLegend"></div>
     <div class="chartbox" id="chart"></div>
     <div class="chartbox" id="vchart"></div>
     <div class="chartbox" id="mchart"></div>
-    <p class="note" id="cNote" style="margin-top:4px">Lăn chuột (hoặc chụm 2 ngón trên điện thoại) để phóng to/thu nhỏ, kéo để di chuyển, kéo trục giá bên phải để giãn theo chiều dọc, bấm đúp để về mặc định. Nét vẽ được lưu trên trình duyệt của bạn.</p>
+    <p class="note" id="cNote" style="margin-top:4px"><span class="m-note">Lăn chuột để phóng to/thu nhỏ, kéo để di chuyển, kéo trục giá bên phải để giãn theo chiều dọc, bấm đúp để về mặc định.</span><span class="t-note">Chụm/mở 2 ngón để phóng to/thu nhỏ, vuốt ngang để di chuyển, chạm đúp để về mặc định.</span> Nét vẽ được lưu trên trình duyệt của bạn.</p>
     <div class="grid2">
       <div><h3>Lý do chấm điểm</h3><ul class="checks" id="dChecks"></ul></div>
       <div><h3>Mức giá tham khảo</h3><div class="lv" id="dLevels"></div><p class="note" id="dNote"></p></div>
@@ -592,9 +680,9 @@ function renderIdx(){
     if(!m)return `<div class="icard${view===g?' on':''}" data-g="${g}"><div class="nm">${G.indexName}</div><div class="val muted">${D?'—':'Đang tải…'}</div></div>`;
     const cc=chgCls(m.chg);
     return `<div class="icard${view===g?' on':''}" data-g="${g}" title="Xem riêng ${G.name}">
-      <div class="nm">${G.indexName} · ${G.ex}</div>
-      <div><span class="val ${cc}">${m.last.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span> <span class="chg ${cc}">${arrow(cc)} ${pct(m.chg)}</span></div>
-      <div class="trend">${m.aboveMA50?'✓ Trên MA50 – thuận lợi':'✗ Dưới MA50 – thận trọng'}</div>
+      <div class="nm">${G.indexName.replace('Chỉ số ','<span class="lg">Chỉ số </span>')}<span class="lg"> · ${G.ex}</span></div>
+      <div class="vl"><span class="val ${cc}">${m.last.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span> <span class="chg ${cc}">${arrow(cc)} ${pct(m.chg)}</span></div>
+      <div class="trend">${m.aboveMA50?'✓ Trên MA50<span class="lg"> – thuận lợi</span>':'✗ Dưới MA50<span class="lg"> – thận trọng</span>'}</div>
       ${sparkSvg(m.closes,96,40,m.aboveMA50?'var(--c-up)':'var(--c-down)')}</div>`}).join('');
 }
 function renderStatus(){
@@ -656,7 +744,7 @@ function render(){
     <td class="${pc}">${vnd(r.price)}</td>
     <td class="${pc}">${arrow(pc)} ${pct(r.chg)}</td>
     <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b><span class="small muted">${rating(r)}</span></span></td>
-    <td class="l">${r.tags.filter(t=>t!=='illiquid').map(t=>`<span class="tag ${t}">${TAGNAME[t]}</span>`).join('')||'<span class="muted">—</span>'}</td>
+    <td class="l tg">${r.tags.filter(t=>t!=='illiquid').map(t=>`<span class="tag ${t}">${TAGNAME[t]}</span>`).join('')||'<span class="muted">—</span>'}</td>
     <td class="l">${fundCell}${f.n?` <span class="small muted">· ${f.n} CTCK</span>`:''}</td>
     <td>${f.tpAvg?vnd(f.tpAvg):'—'}</td>
     <td class="${f.upside!=null?chgCls(f.upside):''}">${f.upside!=null?pct(f.upside):'—'}</td>
