@@ -9,16 +9,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lọc cổ phiếu">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
 <title>Lọc cổ phiếu – Tín hiệu trading</title>
 <style>
 :root{
   color-scheme:light;
   --page:#f4f6f9;--surface:#ffffff;--surface2:#f8f9fb;--ink:#191919;--ink2:#5f6670;--ink3:#8a919a;
   --grid:#eceef1;--axis:#c2c7cf;--border:rgba(15,23,42,.09);--shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.05);
-  --s1:#257de0;--s2:#f47230;--s3:#00b894;--band:rgba(37,125,224,.10);--accent:#257de0;--accentSoft:rgba(37,125,224,.10);
+  --s1:#257de0;--s2:#7c3aed;--s3:#00b894;--band:rgba(37,125,224,.10);--accent:#d9480f;--accentBg:#e8590c;--onAccent:#ffffff;--accentSoft:rgba(232,89,12,.10);
   --c-up:#0f8a2b;--c-down:#d92d2d;--c-ref:#b07d00;--c-ceil:#a21caf;--c-floor:#0e7490;
   --warn:#fbb315;--chip:#f0f2f5;--star:#e8a100;
 }
@@ -26,7 +26,7 @@
   :root{color-scheme:dark;
   --page:#0b0d10;--surface:#16191d;--surface2:#1b1f24;--ink:#eef0f2;--ink2:#a0a7b0;--ink3:#737b85;
   --grid:#262b31;--axis:#474e57;--border:rgba(255,255,255,.08);--shadow:0 1px 2px rgba(0,0,0,.3);
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--band:rgba(51,140,237,.16);--accent:#4a9cf0;--accentSoft:rgba(74,156,240,.16);
+  --s1:#338ced;--s2:#a78bfa;--s3:#00a888;--band:rgba(51,140,237,.16);--accent:#ff922b;--accentBg:#ff8a3d;--onAccent:#1a1206;--accentSoft:rgba(255,146,43,.16);
   --c-up:#3ddc6a;--c-down:#ff5c5c;--c-ref:#f2c230;--c-ceil:#e879f9;--c-floor:#22d3ee;
   --chip:#22272d;--star:#f5b82e;}
 }
@@ -46,18 +46,18 @@ td.flash{animation:flash 2s ease-out}
 /* đầu trang */
 header.top{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .brand{display:flex;gap:12px;align-items:center;min-width:0;flex:1}
-.logo{flex-shrink:0;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--s1),var(--s3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow)}
+.logo{flex-shrink:0;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#ff922b,#d9480f);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow)}
 h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--ink2);font-size:12.5px}
 .actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
-.btn-primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:600;padding:8px 14px}
+.btn-primary{background:var(--accentBg);color:var(--onAccent);border-color:transparent;font-weight:600;padding:8px 14px}
 
 /* chọn sàn */
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:3px;gap:2px;margin-top:16px;box-shadow:var(--shadow);overflow-x:auto;max-width:100%}
 .seg button{border:none;background:none;border-radius:8px;padding:7px 14px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .seg button small{font-weight:500;font-size:11.5px;color:var(--ink3);margin-left:3px}
-.seg button.on{background:var(--accent);color:#fff}
-.seg button.on small{color:rgba(255,255,255,.8)}
+.seg button.on{background:var(--accentBg);color:var(--onAccent)}
+.seg button.on small{color:inherit;opacity:.8}
 
 /* thẻ chỉ số */
 .idx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -117,7 +117,7 @@ tbody tr:hover td{background:var(--surface2)}
 .ex.vn30{color:var(--accent);background:var(--accentSoft);margin-left:4px}
 .score{display:inline-flex;align-items:center;gap:7px}
 .bar{width:54px;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.bar i{display:block;height:100%;background:var(--accentBg);border-radius:3px}
 .score b{min-width:20px;text-align:right}
 .star{color:var(--star)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:1px 9px;margin-right:4px;background:var(--chip)}
@@ -171,7 +171,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .clegend b{color:var(--ink);font-weight:600}
 .clegend .li{white-space:nowrap;margin-right:10px}
 .clegend .li i{margin-right:4px}
-.chint{position:absolute;right:76px;bottom:34px;z-index:3;background:var(--accent);color:#fff;font-size:12px;padding:4px 9px;border-radius:6px;display:none;pointer-events:none}
+.chint{position:absolute;right:76px;bottom:34px;z-index:3;background:var(--accentBg);color:var(--onAccent);font-size:12px;padding:4px 9px;border-radius:6px;display:none;pointer-events:none}
 @media (max-width:600px){.clegend{font-size:11px}.cseg button{padding:6px 9px}.cseg .fl{display:none}.cseg .sh{display:inline}}
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .checks{list-style:none;padding:0;margin:0;font-size:13.5px}
@@ -809,7 +809,7 @@ const IND=[
   {k:'ma10',t:'MA10',c:'#eab308',on:0},
   {k:'ma20',t:'MA20',c:'var(--s2)',on:1},
   {k:'ma50',t:'MA50',c:'var(--s3)',on:1},
-  {k:'ma100',t:'MA100',c:'#8b5cf6',on:0},
+  {k:'ma100',t:'MA100',c:'#a16207',on:0},
   {k:'ma200',t:'MA200',c:'#ec4899',on:0},
   {k:'ema20',t:'EMA20',c:'#0ea5e9',on:0},
   {k:'bb',t:'Bollinger (20, 2)',c:'#94a3b8',on:0},
