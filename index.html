@@ -6,7 +6,12 @@
 <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lọc cổ phiếu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Lọc cổ phiếu – Tín hiệu trading</title>
 <style>
 :root{
@@ -28,7 +33,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:1480px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right)) 48px max(20px,env(safe-area-inset-left))}
+.wrap{max-width:1480px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 a{color:var(--accent)}
 button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px}
 button:disabled{opacity:.5;cursor:default}
@@ -195,7 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 }
 /* điện thoại */
 @media (max-width:640px){
-  .wrap{padding:12px max(12px,env(safe-area-inset-right)) 32px max(12px,env(safe-area-inset-left))}
+  .wrap{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
   h1{font-size:17px}
   .logo{width:34px;height:34px;font-size:16px;border-radius:9px}
   .brand{gap:10px;align-items:flex-start}
