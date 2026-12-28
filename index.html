@@ -288,6 +288,9 @@ td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);
 .stile .sm{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .secmore{margin-top:8px}
 #dStar{white-space:nowrap}
+.dname{font-size:14px;font-weight:600;color:var(--ink);margin:2px 0 1px}
+.dname:empty{display:none}
+.dname span{font-weight:400;color:var(--ink2)}
 #dStar.on{color:var(--star);border-color:var(--star)}
 .dhead .dact{display:flex;gap:8px;align-items:center;flex-shrink:0}
 @media (max-width:640px){
@@ -470,7 +473,7 @@ td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);
 
 <dialog id="dlg">
   <div class="dhead">
-    <div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div>
+    <div><h2 id="dTitle"></h2><div class="dname" id="dName"></div><div class="sub" id="dSub"></div></div>
     <div class="dact"><button id="dStar" aria-label="Theo dõi mã này">☆ Theo dõi</button><button id="dClose" aria-label="Đóng">✕</button></div>
   </div>
   <div class="dbody">
@@ -807,7 +810,7 @@ function recompute(){
       r.fund=D.repLocal?{state:'local'}:!D.reports?{state:'loading'}:
         fundOf(mergeReps(D.repErr||D.reports[s]===undefined?null:D.reports[s],(cafefData||[]).filter(x=>x.sym===s)),r.price);
       r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9;
-      const inf=INFO&&INFO[s];r.sector=inf?inf[0]:null;r.name=inf?inf[1]:null;r.cap=inf?inf[2]:null;r.pe=inf?inf[3]:null;r.pb=inf?inf[4]:null;r.roe=inf?inf[5]:null;
+      const inf=INFO&&INFO[s];r.sector=inf?inf[0]:null;r.name=inf?inf[1]:null;r.fullName=inf?inf[6]||inf[1]:null;r.cap=inf?inf[2]:null;r.pe=inf?inf[3]:null;r.pb=inf?inf[4]:null;r.roe=inf?inf[5]:null;
       r.fo=D.foreign?D.foreign[s]||null:undefined;r.fn5=r.fo?r.fo.n5:null;
       r.hi52=Math.max(...raw.h.slice(-250));r.d52=r.price/r.hi52-1;
       allRows.push(r)}}
@@ -913,7 +916,7 @@ function render(){
   const q=$('q').value.trim().toUpperCase();
   const rowsV=viewRows();
   fillSecSel();
-  let list=rowsV.filter(r=>!r.err&&(!q||r.sym.includes(q)||(r.name&&r.name.toUpperCase().includes(q))));
+  let list=rowsV.filter(r=>!r.err&&(!q||r.sym.includes(q)||(r.name&&r.name.toUpperCase().includes(q))||(r.fullName&&r.fullName.toUpperCase().includes(q))));
   if(sector)list=list.filter(r=>r.sector===sector);
   if(advN())list=list.filter(advPass);
   if(filter==='wl')list=list.filter(r=>WL.has(r.sym));
@@ -932,7 +935,7 @@ function render(){
     return `<tr data-s="${r.sym}">
     <td class="l sym ${pc}"><button class="wl${WL.has(r.sym)?' on':''}" data-w="${r.sym}" aria-label="${WL.has(r.sym)?'Bỏ theo dõi':'Theo dõi'} ${r.sym}" title="${WL.has(r.sym)?'Bỏ khỏi':'Thêm vào'} danh mục theo dõi">${WL.has(r.sym)?'★':'☆'}</button>${r.sym}</td>
     <td class="l"><span class="ex">${r.ex}</span>${r.g==='VN100'&&VN30SET.has(r.sym)?'<span class="ex vn30">VN30</span>':''}</td>
-    <td class="l sec"${r.name?` title="${esc(r.name)}${r.sector?' – '+esc(r.sector):''}"`:''}>${r.sector?esc(r.sector):'<span class="muted">—</span>'}</td>
+    <td class="l sec"${r.fullName?` title="${esc(r.fullName)}${r.sector?' – '+esc(r.sector):''}"`:''}>${r.sector?esc(r.sector):'<span class="muted">—</span>'}</td>
     <td class="${pc}">${vnd(r.price)}</td>
     <td class="${pc}">${arrow(pc)} ${pct(r.chg)}</td>
     <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b><span class="small muted">${rating(r)}</span></span></td>
@@ -1242,8 +1245,9 @@ function openDetail(sym){
   $('dNote').textContent=r.tags.includes('oversold')?'Bắt đáy là kiểu giao dịch ngược xu hướng, rủi ro cao hơn: nên giải ngân nhỏ và tuân thủ cắt lỗ.':r.tags.includes('hot')?'RSI cao: giá đã tăng nóng, có thể chờ nhịp điều chỉnh về vùng mua.':'Mức giá chỉ là tham khảo theo công thức, hãy kết hợp phân tích cơ bản và tin tức.';
   $('dReports').innerHTML=reportsHtml(r);
   starBtn(r.sym);
+  $('dName').innerHTML=r.fullName?esc(r.fullName)+(r.sector?` <span>· ${esc(r.sector)}</span>`:''):'';
   const fo=r.fo,cl=x=>x==null?'':chgCls(x);
-  $('dInfo').innerHTML=(r.name||r.sector?`<span>Công ty</span><b style="font-weight:600">${esc(r.name||'—')}</b><span>Ngành</span><b style="font-weight:600">${esc(r.sector||'—')}</b>`:'')+
+  $('dInfo').innerHTML=(r.name||r.sector?`<span>Công ty</span><b style="font-weight:600">${esc(r.fullName||r.name||'—')}</b><span>Ngành</span><b style="font-weight:600">${esc(r.sector||'—')}</b>`:'')+
     `<span>Vốn hóa</span><b>${r.cap!=null?r.cap.toLocaleString('vi-VN')+' tỷ':'—'}</b>
     <span>P/E · P/B · ROE</span><b>${r.pe!=null?num(r.pe):'—'} · ${r.pb!=null?num(r.pb):'—'} · ${r.roe!=null?num(r.roe)+'%':'—'}</b>
     <span>Đỉnh 52 tuần</span><b>${vnd(r.hi52)} (${pct(r.d52)})</b>`+
