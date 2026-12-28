@@ -1,6 +1,6 @@
 // Thông tin doanh nghiệp cho bộ lọc: ngành (ICB cấp 2), tên ngắn, vốn hóa, P/E, P/B, ROE (4 quý gần nhất) – nguồn Vietcap.
 // Gọi: /api/info  → { "FPT": ["Công nghệ Thông tin","FPT Corp",72345,18.2,4.1,27.5], ... }
-//   [ngành, tên ngắn, vốn hóa (tỷ đồng), P/E, P/B, ROE %, tên đầy đủ] – thiếu số liệu thì null
+//   [ngành, tên ngắn, vốn hóa (tỷ đồng), P/E, P/B, ROE %, tên đầy đủ, sàn (HSX/HNX/UPCOM)] – thiếu số liệu thì null
 const { isLoggedIn } = require('./_auth');
 const VC = 'https://iq.vietcap.com.vn/api/iq-insight-service/v1/screening/paging';
 const TTL = 6 * 3600 * 1000;           // nhớ tạm 6 giờ
@@ -35,11 +35,11 @@ async function build() {
   const out = {};
   for (const x of a.flat()) {
     if (!x || !x.ticker) continue;
-    out[x.ticker] = [x.viSector || null, x.viOrganShortName || null, x.marketCap ? Math.round(x.marketCap / 1e9) : null, null, null, null, x.viOrganName || null];
+    out[x.ticker] = [x.viSector || null, x.viOrganShortName || null, x.marketCap ? Math.round(x.marketCap / 1e9) : null, null, null, null, x.viOrganName || null, x.exchange || null];
   }
   for (const x of b.flat()) {
     if (!x || !x.ticker) continue;
-    const o = out[x.ticker] || (out[x.ticker] = [x.viSector || null, x.viOrganShortName || null, x.marketCap ? Math.round(x.marketCap / 1e9) : null, null, null, null, x.viOrganName || null]);
+    const o = out[x.ticker] || (out[x.ticker] = [x.viSector || null, x.viOrganShortName || null, x.marketCap ? Math.round(x.marketCap / 1e9) : null, null, null, null, x.viOrganName || null, x.exchange || null]);
     o[3] = x.ttmPe > 0 ? n1(x.ttmPe) : null; o[4] = x.ttmPb > 0 ? n1(x.ttmPb) : null; o[5] = n1(x.ttmRoe);   // P/E, P/B = 0: thiếu số liệu
   }
   if (Object.keys(out).length < 300) throw new Error('short');
