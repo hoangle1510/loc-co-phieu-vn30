@@ -252,6 +252,60 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .wrap{max-width:1640px}
 }
 .t-note{display:none}
+/* ===== danh mục theo dõi / ngành / lọc nâng cao / khối ngoại ===== */
+.wl{border:0;background:none;padding:0 6px 0 0;font-size:15px;line-height:1;color:var(--ink3);vertical-align:-1px}
+.wl.on{color:var(--star)}
+.wl:hover{color:var(--star)}
+td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);font-size:12.5px}
+.tright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tright select,.adv input,.adv select{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--ink)}
+.tright select{max-width:190px}
+.advbtn{border-radius:999px;padding:4px 12px;font-size:13px;background:var(--surface2);white-space:nowrap}
+.advbtn.act{background:var(--accentSoft);color:var(--accent);border-color:var(--accent);font-weight:600}
+.adv{padding:12px 14px;border-bottom:1px solid var(--grid);background:var(--surface2)}
+.adv[hidden]{display:none}
+.adv .ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px}
+.adv label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2);font-weight:600}
+.adv .rw{display:flex;gap:6px;align-items:center;font-weight:400;color:var(--ink3)}
+.adv input{width:100%;min-width:0;border-radius:8px;background:var(--surface)}
+.adv select{border-radius:8px;background:var(--surface)}
+.adv .ab{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--ink2)}
+.adv .ab button{border-radius:999px;padding:4px 12px;font-size:12.5px}
+.adv .ab .clr{color:var(--c-down)}
+.msg .clr2{margin-top:10px;border-radius:999px;font-size:13px}
+.wlbar .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px 8px}
+.wlbar .hcard{min-height:0}
+.wlbar .pick{position:relative}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+.stile{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 12px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums;min-width:0}
+.stile:hover{border-color:var(--accent)}
+.stile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.stile .sn{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:13.5px}
+.stile .sn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stile .sn .cnt{font-weight:500;font-size:12px;color:var(--ink3);flex-shrink:0}
+.stile .sr{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2)}
+.stile .sr b{color:var(--ink)}
+.stile .sm{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secmore{margin-top:8px}
+#dStar{white-space:nowrap}
+#dStar.on{color:var(--star);border-color:var(--star)}
+.dhead .dact{display:flex;gap:8px;align-items:center;flex-shrink:0}
+@media (max-width:640px){
+  .tright{width:100%;flex-wrap:wrap}
+  .tright select{flex:1 1 0;min-width:0;max-width:none;font-size:16px;padding:7px 10px}
+  .advbtn{padding:7px 12px;font-size:14px;flex:0 0 auto}
+  .tright input[type=search]{flex:1 1 100%;min-width:0;width:100%}
+  .adv{padding:10px}
+  .adv .ag{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+  .adv input,.adv select{font-size:16px;padding:6px 8px}
+  .secs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .stile{padding:8px 10px}
+  .stile .sm .nn{display:none}
+  .wlbar .picks{grid-template-columns:minmax(0,1fr)}
+  #dStar{min-width:40px;min-height:40px;font-size:18px;padding:4px 8px}
+  #dStar .lg{display:none}
+  td.sec{max-width:110px}
+}
 /* thiết bị cảm ứng: nút dễ bấm hơn */
 @media (pointer:coarse){
   .m-note{display:none}.t-note{display:inline}
@@ -285,8 +339,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="idx" id="idx"></div>
   <div class="status" id="status"></div>
 
+  <div id="wlBar" class="wlbar"></div>
+
   <div class="sec-title"><h2>Mã nổi bật</h2><span class="small muted" id="hlScope"></span></div>
   <div class="hl" id="hl"></div>
+
+  <div class="sec-title"><h2>Bức tranh ngành</h2><span class="small muted" id="secScope">Xếp theo điểm kỹ thuật trung bình (ngành có từ 3 mã trước) · bấm một ngành để lọc bảng</span></div>
+  <div class="secs" id="secs"><div class="empty">Đang tải dữ liệu ngành…</div></div>
+  <div id="secMore"></div>
 
   <div class="sec-title"><h2>Bảng chi tiết</h2><span class="small muted">Bấm vào một mã để xem biểu đồ, lý do chấm điểm và báo cáo CTCK</span></div>
   <div class="panel" id="tablePanel">
@@ -294,6 +354,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <div class="fgroup" id="filters">
         <span class="lbl">Kỹ thuật</span>
         <button class="chipbtn on" data-f="all">Tất cả</button>
+        <button class="chipbtn" data-f="wl"><span class="star">★</span> Đang theo dõi <span id="wlN"></span></button>
         <button class="chipbtn" data-f="hot"><span class="star">★</span> Điểm ≥ 70</button>
         <button class="chipbtn" data-f="trend">Xu hướng tăng</button>
         <button class="chipbtn" data-f="breakout">Breakout</button>
@@ -302,14 +363,43 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <span class="lbl" style="margin-left:8px">Cơ bản</span>
         <button class="chipbtn" data-f="fund"><span class="star">★</span> Đồng thuận MUA</button>
         <button class="chipbtn" data-f="both">Kỹ thuật + Cơ bản</button>
+        <span class="lbl" style="margin-left:8px">Dòng tiền</span>
+        <button class="chipbtn" data-f="fbuy">Khối ngoại mua ròng 5 phiên</button>
       </div>
-      <input type="search" id="q" placeholder="Tìm mã…" aria-label="Tìm mã">
+      <div class="tright">
+        <select id="sec" aria-label="Lọc theo ngành"><option value="">Tất cả ngành</option></select>
+        <button class="advbtn" id="advBtn" aria-expanded="false">⚙ Lọc nâng cao</button>
+        <input type="search" id="q" placeholder="Tìm mã / tên…" aria-label="Tìm mã hoặc tên công ty">
+      </div>
+    </div>
+    <div class="adv" id="adv" hidden>
+      <div class="ag">
+        <label>Điểm kỹ thuật<span class="rw">từ <input type="number" inputmode="numeric" data-a="scoreMin" min="0" max="100" placeholder="vd 60"></span></label>
+        <label>RSI (14)<span class="rw">từ <input type="number" inputmode="decimal" data-a="rsiMin" placeholder="vd 45"> đến <input type="number" inputmode="decimal" data-a="rsiMax" placeholder="vd 70"></span></label>
+        <label>GTGD bình quân 20 phiên<span class="rw">từ <input type="number" inputmode="decimal" data-a="valMin" placeholder="vd 10"> tỷ</span></label>
+        <label>Khối lượng so với TB20<span class="rw">từ <input type="number" inputmode="decimal" data-a="volMin" step="0.1" placeholder="vd 1,5"> lần</span></label>
+        <label>Cách đỉnh 52 tuần<span class="rw">≤ <input type="number" inputmode="decimal" data-a="d52Max" placeholder="vd 10"> %</span></label>
+        <label>Tiềm năng theo giá MT CTCK<span class="rw">từ <input type="number" inputmode="decimal" data-a="upMin" placeholder="vd 15"> %</span></label>
+        <label>P/E<span class="rw">từ <input type="number" inputmode="decimal" data-a="peMin" placeholder="0"> đến <input type="number" inputmode="decimal" data-a="peMax" placeholder="vd 15"></span></label>
+        <label>ROE<span class="rw">từ <input type="number" inputmode="decimal" data-a="roeMin" placeholder="vd 15"> %</span></label>
+        <label>Vốn hóa<span class="rw">từ <input type="number" inputmode="decimal" data-a="capMin" placeholder="vd 10000"> tỷ</span></label>
+        <label>Khối ngoại 5 phiên<select data-a="fo"><option value="">Không lọc</option><option value="buy">Mua ròng</option><option value="sell">Bán ròng</option><option value="buy3">Mua ròng ≥ 3/5 phiên</option></select></label>
+      </div>
+      <div class="ab"><span>Mẫu nhanh:</span>
+        <button data-p="strong">Cổ phiếu khỏe</button>
+        <button data-p="value">Định giá rẻ, ROE cao</button>
+        <button data-p="near">Sát đỉnh 52 tuần</button>
+        <button data-p="foreign">Khối ngoại gom</button>
+        <button class="clr" data-p="clear">✕ Xóa điều kiện</button>
+        <span id="advN"></span>
+      </div>
     </div>
     <div class="tablewrap">
       <table>
         <thead><tr>
           <th class="l sym" data-k="sym">Mã</th>
           <th class="l" data-k="g">Sàn</th>
+          <th class="l" data-k="sector">Ngành</th>
           <th data-k="price">Giá</th>
           <th data-k="chg">% ngày</th>
           <th class="l" data-k="score">Điểm KT</th>
@@ -317,19 +407,22 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
           <th class="l" data-k="fundRank">Đồng thuận CTCK</th>
           <th data-k="tpAvg">Giá MT BQ</th>
           <th data-k="upside">Tiềm năng</th>
+          <th data-k="pe">P/E</th>
+          <th data-k="roe">ROE %</th>
           <th data-k="rsi">RSI</th>
           <th data-k="volRatio">KL/TB20</th>
           <th data-k="val20">GTGD TB20 (tỷ)</th>
+          <th data-k="fn5" title="Giá trị khối ngoại mua ròng 5 phiên gần nhất (tỷ đồng)">NN ròng 5P (tỷ)</th>
           <th data-k="buyLow">Vùng mua</th>
           <th data-k="sl">Cắt lỗ</th>
           <th data-k="tp">Mục tiêu</th>
           <th class="l">60 phiên</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="16" class="msg">Đang tải dữ liệu…</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="20" class="msg">Đang tải dữ liệu…</td></tr></tbody>
       </table>
     </div>
     <div class="foot">
-      <div>Giá đơn vị đồng. Màu theo bảng điện: <span class="c-up">▲ tăng</span> · <span class="c-down">▼ giảm</span> · <span class="c-ref">■ tham chiếu</span> · <span class="c-ceil">▲ trần</span> · <span class="c-floor">▼ sàn</span>. Vùng mua / cắt lỗ / mục tiêu chỉ hiện với mã từ 50 điểm (hoặc có tín hiệu bắt đáy) và GTGD bình quân từ 1 tỷ đồng/phiên.</div>
+      <div>Giá đơn vị đồng. Màu theo bảng điện: <span class="c-up">▲ tăng</span> · <span class="c-down">▼ giảm</span> · <span class="c-ref">■ tham chiếu</span> · <span class="c-ceil">▲ trần</span> · <span class="c-floor">▼ sàn</span>. Vùng mua / cắt lỗ / mục tiêu chỉ hiện với mã từ 50 điểm (hoặc có tín hiệu bắt đáy) và GTGD bình quân từ 1 tỷ đồng/phiên. Bấm <span class="star">☆</span> cạnh mã để thêm vào danh mục theo dõi (lưu trên máy của bạn), mã đang theo dõi luôn nằm đầu bảng.</div>
       <div id="listNote"></div>
     </div>
   </div>
@@ -362,19 +455,23 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
             <li><span class="star">★</span> <b>Đồng thuận MUA</b>: ≥ 2 CTCK, ≥ 2/3 tích cực, tiềm năng ≥ 15%. <b>Kỹ thuật + Cơ bản</b>: Đồng thuận MUA và ≥ 50 điểm kỹ thuật, thanh khoản đủ.</li>
             <li>Giá mục tiêu có thể đã cũ; nên mở báo cáo gốc để đọc lập luận.</li>
           </ul>
+          <h3>Ngành, P/E, ROE và khối ngoại</h3>
+          <ul><li>Ngành theo phân ngành ICB cấp 2; P/E, P/B, ROE tính theo 4 quý gần nhất; vốn hóa: nguồn Vietcap, cập nhật vài giờ một lần. Mã thua lỗ hoặc thiếu số liệu không có P/E/ROE.</li>
+            <li>Khối ngoại: giá trị mua ròng (mua − bán) của nhà đầu tư nước ngoài trong 1, 5, 20 phiên đã kết thúc gần nhất, nguồn CafeF. <b>NN ròng 5P</b> dương = mua ròng.</li>
+            <li><b>Bức tranh ngành</b>: điểm kỹ thuật trung bình, % thay đổi giá trung bình trong ngày, số mã từ 70 điểm và tổng mua ròng của khối ngoại 5 phiên của các mã thuộc ngành (trong danh sách 160 mã).</li></ul>
           <h3>Danh sách mã</h3>
           <ul><li>VN100, HNX30: rổ chỉ số chính thức, tự cập nhật (nhãn <span class="ex vn30">VN30</span> đánh dấu mã thuộc rổ VN30, vốn hóa lớn nhất). UPCoM: 30 mã vốn hóa lớn nhất (không xét thanh khoản).</li></ul>
         </div>
       </div>
     </div>
   </details>
-  <div class="disc"><b>Miễn trừ trách nhiệm:</b> Trang tự động tính chỉ báo kỹ thuật từ dữ liệu giá công khai (VPS; xếp hạng vốn hóa UPCoM: Vietcap). Khuyến nghị và giá mục tiêu là của các CTCK phát hành báo cáo, được tổng hợp tự động (Simplize, CafeF); trang không tự định giá doanh nghiệp. Kết quả chỉ để tham khảo, không phải khuyến nghị mua/bán, không đảm bảo lợi nhuận. Dữ liệu có thể chậm hoặc sai sót. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.</div>
+  <div class="disc"><b>Miễn trừ trách nhiệm:</b> Trang tự động tính chỉ báo kỹ thuật từ dữ liệu giá công khai (VPS; xếp hạng vốn hóa UPCoM, ngành, P/E, ROE: Vietcap; giao dịch khối ngoại: CafeF). Khuyến nghị và giá mục tiêu là của các CTCK phát hành báo cáo, được tổng hợp tự động (Simplize, CafeF); trang không tự định giá doanh nghiệp. Kết quả chỉ để tham khảo, không phải khuyến nghị mua/bán, không đảm bảo lợi nhuận. Dữ liệu có thể chậm hoặc sai sót. Nhà đầu tư tự chịu trách nhiệm với quyết định của mình.</div>
 </div>
 
 <dialog id="dlg">
   <div class="dhead">
     <div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div>
-    <button id="dClose" aria-label="Đóng">✕</button>
+    <div class="dact"><button id="dStar" aria-label="Theo dõi mã này">☆ Theo dõi</button><button id="dClose" aria-label="Đóng">✕</button></div>
   </div>
   <div class="dbody">
     <div class="ctool" id="ctool">
@@ -389,7 +486,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <p class="note" id="cNote" style="margin-top:4px"><span class="m-note">Lăn chuột để phóng to/thu nhỏ, kéo để di chuyển, kéo trục giá bên phải để giãn theo chiều dọc, bấm đúp để về mặc định.</span><span class="t-note">Chụm/mở 2 ngón để phóng to/thu nhỏ, vuốt ngang để di chuyển, chạm đúp để về mặc định.</span> Nét vẽ được lưu trên trình duyệt của bạn.</p>
     <div class="grid2">
       <div><h3>Lý do chấm điểm</h3><ul class="checks" id="dChecks"></ul></div>
-      <div><h3>Mức giá tham khảo</h3><div class="lv" id="dLevels"></div><p class="note" id="dNote"></p></div>
+      <div><h3>Mức giá tham khảo</h3><div class="lv" id="dLevels"></div><p class="note" id="dNote"></p>
+        <h3 style="margin-top:14px">Doanh nghiệp &amp; khối ngoại</h3><div class="lv" id="dInfo"></div></div>
     </div>
     <div style="margin-top:14px"><h3>Báo cáo phân tích của CTCK (6 tháng gần nhất)</h3><div id="dReports"></div></div>
   </div>
@@ -418,6 +516,46 @@ const GROUPS={
     fbNote:'UPCoM: 30 mã vốn hóa lớn nhất theo xếp hạng ngày 21/12/2026 (không lấy được bảng xếp hạng mới).'}
 };
 let view='ALL',data={},allRows=[],filter='all',sortK='score',sortDir=-1,includeLive=false,openSym=null,loadedAt=null;
+// ---------- Danh mục theo dõi (lưu trên trình duyệt), lọc ngành, lọc nâng cao ----------
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let WL=new Set(lsGet('wl',[])),sector='',ADV=lsGet('adv',{}),INFO=null,infoP=null,secAll=false;
+function toggleWL(sym){if(WL.has(sym))WL.delete(sym);else WL.add(sym);lsSet('wl',[...WL]);renderHL();render();if(openSym===sym)starBtn(sym)}
+function starBtn(sym){const b=$('dStar'),on=WL.has(sym);b.classList.toggle('on',on);b.innerHTML=(on?'★':'☆')+'<span class="lg"> '+(on?'Đang theo dõi':'Theo dõi')+'</span>'}
+const ADVK=['scoreMin','rsiMin','rsiMax','valMin','volMin','d52Max','upMin','peMin','peMax','roeMin','capMin','fo'];
+const advN=()=>ADVK.filter(k=>ADV[k]!=null&&ADV[k]!=='').length;
+function advPass(r){const A=ADV,has=k=>A[k]!=null&&A[k]!=='';
+  if(has('scoreMin')&&!(r.score>=A.scoreMin))return false;
+  if(has('rsiMin')&&!(r.rsi>=A.rsiMin))return false;
+  if(has('rsiMax')&&!(r.rsi<=A.rsiMax))return false;
+  if(has('valMin')&&!(r.val20>=A.valMin))return false;
+  if(has('volMin')&&!(r.volRatio>=A.volMin))return false;
+  if(has('d52Max')&&!(r.d52!=null&&-r.d52*100<=A.d52Max))return false;
+  if(has('upMin')&&!(r.fund&&r.fund.upside!=null&&r.fund.upside*100>=A.upMin))return false;
+  if(has('peMin')&&!(r.pe!=null&&r.pe>=A.peMin))return false;
+  if(has('peMax')&&!(r.pe!=null&&r.pe>0&&r.pe<=A.peMax))return false;
+  if(has('roeMin')&&!(r.roe!=null&&r.roe>=A.roeMin))return false;
+  if(has('capMin')&&!(r.cap!=null&&r.cap>=A.capMin))return false;
+  if(A.fo==='buy'&&!(r.fn5!=null&&r.fn5>0))return false;
+  if(A.fo==='sell'&&!(r.fn5!=null&&r.fn5<0))return false;
+  if(A.fo==='buy3'&&!(r.fo&&r.fo.s5>=3&&r.fn5>0))return false;
+  return true}
+const PRESET={strong:{scoreMin:60,valMin:5,rsiMin:50,rsiMax:75},value:{peMin:0,peMax:12,roeMin:15,valMin:3},near:{d52Max:5,valMin:5},foreign:{fo:'buy3',valMin:5}};
+function setAdv(o){ADV=o;lsSet('adv',ADV);syncAdv();render()}
+function syncAdv(){document.querySelectorAll('#adv [data-a]').forEach(x=>{const v=ADV[x.dataset.a];x.value=v==null?'':v});
+  const n=advN();$('advBtn').classList.toggle('act',n>0);$('advBtn').textContent='⚙ Lọc nâng cao'+(n?' ('+n+')':'');
+  $('advN').textContent=n?n+' điều kiện đang bật':''}
+// ---------- Ngành, P/E, ROE (Vietcap) và khối ngoại (CafeF): lấy qua máy chủ của trang ----------
+function loadInfo(){
+  if(!location.protocol.startsWith('http'))return Promise.resolve();
+  if(!infoP)infoP=fetch('/api/info',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(j=>{if(j&&typeof j==='object'){INFO=j;recompute()}else{infoP=null;INFO=INFO||{};renderSecs()}});
+  return infoP}
+async function loadForeign(g){
+  const D=data[g];if(!location.protocol.startsWith('http')){D.foreign={};return}
+  const parts=[];for(let k=0;k<D.syms.length;k+=34)parts.push(D.syms.slice(k,k+34));
+  const res=await Promise.all(parts.map(p=>fetch('/api/foreign?syms='+p.join(','),{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).catch(()=>({}))));
+  D.foreign=Object.assign({},...res);recompute()}
 // ---------- Tự cập nhật giá mỗi 30 giây trong giờ giao dịch ----------
 const QUOTE='https://bgapidatafeed.vps.com.vn/getliststockdata/';
 let autoOn=localStorage.getItem('auto')!=='0',quoteAt=null,quotes={},lastPx={},refreshing=false;
@@ -669,12 +807,45 @@ function recompute(){
       r.fund=D.repLocal?{state:'local'}:!D.reports?{state:'loading'}:
         fundOf(mergeReps(D.repErr||D.reports[s]===undefined?null:D.reports[s],(cafefData||[]).filter(x=>x.sym===s)),r.price);
       r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9;
+      const inf=INFO&&INFO[s];r.sector=inf?inf[0]:null;r.name=inf?inf[1]:null;r.cap=inf?inf[2]:null;r.pe=inf?inf[3]:null;r.pb=inf?inf[4]:null;r.roe=inf?inf[5]:null;
+      r.fo=D.foreign?D.foreign[s]||null:undefined;r.fn5=r.fo?r.fo.n5:null;
+      r.hi52=Math.max(...raw.h.slice(-250));r.d52=r.price/r.hi52-1;
       allRows.push(r)}}
   renderAll();
   if($('dlg').open&&openSym){const r=allRows.find(x=>x.sym===openSym);if(r&&!r.err)$('dReports').innerHTML=reportsHtml(r)}
 }
 const viewRows=()=>allRows.filter(r=>view==='ALL'||r.g===view);
-function renderAll(){renderIdx();renderStatus();renderHL();render()}
+function renderAll(){renderIdx();renderStatus();renderHL();renderSecs();render()}
+const isFbuy=r=>r.fn5!=null&&r.fn5>0;
+const fmtTy=x=>x==null?'—':(x>0?'+':'')+num(x,Math.abs(x)>=100?0:1);
+// ---------- Bức tranh ngành ----------
+function secStats(){
+  const m={};for(const r of viewRows()){if(r.err||!r.sector)continue;
+    const o=m[r.sector]||(m[r.sector]={name:r.sector,n:0,sc:0,ch:0,hot:0,fn:0,fk:0});
+    o.n++;o.sc+=r.score;o.ch+=r.chg;if(isHot(r))o.hot++;if(r.fn5!=null){o.fn+=r.fn5;o.fk++}}
+  return Object.values(m).map(o=>({...o,avg:o.sc/o.n,chg:o.ch/o.n})).sort((a,b)=>(b.n>=3)-(a.n>=3)||b.avg-a.avg||b.n-a.n)}   // ngành ít mã (<3) xếp sau
+function renderSecs(){
+  const box=$('secs');if(!box)return;
+  if(!location.protocol.startsWith('http')){box.innerHTML='<div class="empty">Dữ liệu ngành chỉ có khi mở trang trên web.</div>';$('secMore').innerHTML='';return}
+  if(!INFO){box.innerHTML='<div class="empty">Đang tải dữ liệu ngành…</div>';$('secMore').innerHTML='';return}
+  const st=secStats();
+  if(!st.length){box.innerHTML='<div class="empty">Chưa tải được dữ liệu ngành.</div>';$('secMore').innerHTML='';return}
+  const lim=matchMedia('(max-width:640px)').matches?6:10;
+  const show=secAll||st.length<=lim+2?st:st.slice(0,lim);
+  if(sector&&!show.some(o=>o.name===sector)){const o=st.find(o=>o.name===sector);if(o)show.push(o)}
+  box.innerHTML=show.map(o=>{const cc=chgCls(o.chg),av=Math.round(o.avg);
+    return `<button class="stile${sector===o.name?' on':''}" data-sec="${esc(o.name)}" title="${esc(o.name)}: ${o.n} mã – bấm để lọc bảng">
+      <div class="sn"><span>${esc(o.name)}</span><span class="cnt">${o.n} mã</span></div>
+      <div class="sr"><span class="bar"><i style="width:${av}%"></i></span><b>${av}</b> điểm TB</div>
+      <div class="sm"><span class="${cc}">${arrow(cc)} ${pct(o.chg)}</span>${o.hot?` · <span class="star">★</span> ${o.hot}`:''}<span class="nn">${o.fk?` · NN 5P <span class="${chgCls(o.fn)}">${fmtTy(o.fn)} tỷ</span>`:''}</span></div></button>`}).join('');
+  $('secMore').innerHTML=st.length>show.length||secAll?`<button class="more secmore" id="secMoreBtn">${secAll?'Thu gọn ▴':'Xem tất cả '+st.length+' ngành ▾'}</button>`:'';
+}
+function setSector(v){sector=v;$('sec').value=v;renderSecs();render()}
+function fillSecSel(){
+  const sel=$('sec');const st=secStats().sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+  const h='<option value="">Tất cả ngành</option>'+st.map(o=>`<option value="${esc(o.name)}">${esc(o.name)} (${o.n})</option>`).join('')+
+    (sector&&!st.some(o=>o.name===sector)?`<option value="${esc(sector)}">${esc(sector)} (0)</option>`:'');
+  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=sector}
 
 function sparkSvg(arr,W,H,color){const d=arr.slice(-60),mn=Math.min(...d),mx=Math.max(...d);
   const pts=d.map((x,i)=>(i*(W/(d.length-1))).toFixed(1)+','+(H-2-(x-mn)/(mx-mn||1)*(H-4)).toFixed(1)).join(' ');
@@ -712,7 +883,15 @@ const HL=[
     test:isFund,sort:(a,b)=>b.fund.upside-a.fund.upside,m:r=>`MT ${vnd(r.fund.tpAvg)} · ${pct(r.fund.upside)}`},
   {k:'both',title:'Kỹ thuật + Cơ bản',desc:'Đồng thuận MUA và từ 50 điểm kỹ thuật',
     test:isBoth,sort:(a,b)=>b.score-a.score,m:r=>`${r.score} điểm · ${pct(r.fund.upside)}`}];
+function renderWL(){
+  const rows=allRows.filter(r=>WL.has(r.sym));$('wlN').textContent=WL.size?'('+WL.size+')':'';
+  if(!WL.size){$('wlBar').innerHTML='';return}
+  const body=rows.length?'<div class="picks">'+rows.sort((a,b)=>a.sym.localeCompare(b.sym)).map(r=>{if(r.err)return '';const pc=pcls(r);return `<button class="pick" data-s="${r.sym}">
+      <span class="ps ${pc}">${r.sym}</span><span class="pe">${GROUPS[r.g].ex}</span><span class="pm">${r.score} điểm${r.tags.includes('breakout')?' · Breakout':r.tags.includes('trend')?' · Xu hướng':''}</span><span class="pc ${pc}">${arrow(pc)} ${pct(r.chg)}</span></button>`}).join('')+'</div>'
+    :'<div class="empty">Đang tải…</div>';
+  $('wlBar').innerHTML=`<div class="sec-title"><h2><span class="star">★</span> Danh mục theo dõi</h2><span class="small muted">${WL.size} mã · lưu trên máy này · bấm ★ trong bảng để bỏ</span></div><div class="hcard">${body}</div>`}
 function renderHL(){
+  renderWL();
   const rows=viewRows();
   $('hlScope').textContent=view==='ALL'?'cả 3 sàn':GROUPS[view].name;
   const fundLoading=ORDER.some(g=>data[g]&&!data[g].reports);
@@ -733,19 +912,27 @@ function renderHL(){
 function render(){
   const q=$('q').value.trim().toUpperCase();
   const rowsV=viewRows();
-  let list=rowsV.filter(r=>!r.err&&(!q||r.sym.includes(q)));
-  if(filter==='hot')list=list.filter(isHot);
+  fillSecSel();
+  let list=rowsV.filter(r=>!r.err&&(!q||r.sym.includes(q)||(r.name&&r.name.toUpperCase().includes(q))));
+  if(sector)list=list.filter(r=>r.sector===sector);
+  if(advN())list=list.filter(advPass);
+  if(filter==='wl')list=list.filter(r=>WL.has(r.sym));
+  else if(filter==='fbuy')list=list.filter(isFbuy);
+  else if(filter==='hot')list=list.filter(isHot);
   else if(filter==='fund')list=list.filter(isFund);
   else if(filter==='both')list=list.filter(isBoth);
   else if(filter!=='all')list=list.filter(r=>r.tags.includes(filter));
-  list.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir});
+  list.sort((a,b)=>{const w=WL.has(b.sym)-WL.has(a.sym);if(w)return w;   // mã đang theo dõi luôn ở đầu
+    const x=a[sortK],y=b[sortK];if(x==null||y==null)return (x==null)-(y==null);   // thiếu số liệu: xuống cuối
+    return (typeof x==='string'?x.localeCompare(y,'vi'):(x-y))*sortDir});
   const errs=rowsV.filter(r=>r.err);
   const fl=r=>lastPx[r.sym]!=null&&lastPx[r.sym]!==r.price?' flash':'';
   let html=list.map(r=>{const show=showLv(r),pc=pcls(r)+fl(r),f=r.fund;
     const fundCell=f.state==='buy'?`<span class="fund-buy"><span class="star">★</span> MUA</span>`:f.state==='pos'?`<b>${FUND.pos.t}</b>`:`<span class="muted">${FUND[f.state].t}</span>`;
     return `<tr data-s="${r.sym}">
-    <td class="l sym ${pc}">${r.sym}</td>
+    <td class="l sym ${pc}"><button class="wl${WL.has(r.sym)?' on':''}" data-w="${r.sym}" aria-label="${WL.has(r.sym)?'Bỏ theo dõi':'Theo dõi'} ${r.sym}" title="${WL.has(r.sym)?'Bỏ khỏi':'Thêm vào'} danh mục theo dõi">${WL.has(r.sym)?'★':'☆'}</button>${r.sym}</td>
     <td class="l"><span class="ex">${r.ex}</span>${r.g==='VN100'&&VN30SET.has(r.sym)?'<span class="ex vn30">VN30</span>':''}</td>
+    <td class="l sec"${r.name?` title="${esc(r.name)}${r.sector?' – '+esc(r.sector):''}"`:''}>${r.sector?esc(r.sector):'<span class="muted">—</span>'}</td>
     <td class="${pc}">${vnd(r.price)}</td>
     <td class="${pc}">${arrow(pc)} ${pct(r.chg)}</td>
     <td class="l"><span class="score"><span class="bar"><i style="width:${r.score}%"></i></span><b>${r.score}</b><span class="small muted">${rating(r)}</span></span></td>
@@ -753,16 +940,19 @@ function render(){
     <td class="l">${fundCell}${f.n?` <span class="small muted">· ${f.n} CTCK</span>`:''}</td>
     <td>${f.tpAvg?vnd(f.tpAvg):'—'}</td>
     <td class="${f.upside!=null?chgCls(f.upside):''}">${f.upside!=null?pct(f.upside):'—'}</td>
+    <td>${r.pe!=null?num(r.pe):'—'}</td>
+    <td>${r.roe!=null?num(r.roe):'—'}</td>
     <td>${num(r.rsi)}</td>
     <td>${num(r.volRatio,2)}</td>
     <td>${num(r.val20,r.val20<10?1:0)}</td>
+    <td class="${r.fn5!=null?chgCls(r.fn5):''}"${r.fo?` title="1 phiên: ${fmtTy(r.fo.n1)} tỷ · 20 phiên: ${fmtTy(r.fo.n20)} tỷ · đến ${r.fo.d}"`:''}>${r.fo===undefined?'<span class="muted">…</span>':fmtTy(r.fn5)}</td>
     <td>${show?vnd(r.buyLow)+' – '+vnd(r.buyHigh):'<span class="muted">—</span>'}</td>
     <td>${show?vnd(r.sl):'<span class="muted">—</span>'}</td>
     <td>${show?vnd(r.tp):'<span class="muted">—</span>'}</td>
     <td class="l">${sparkSvg(r.full.c,88,24,'var(--s1)')}</td></tr>`}).join('');
-  if(!rowsV.length)html=`<tr><td colspan="16" class="msg">Đang tải dữ liệu…</td></tr>`;
-  else if(!list.length)html=`<tr><td colspan="16" class="msg">Không có mã nào khớp bộ lọc.</td></tr>`;
-  if(errs.length)html+=`<tr><td colspan="16" class="l muted small" style="white-space:normal;cursor:default">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
+  if(!rowsV.length)html=`<tr><td colspan="20" class="msg">Đang tải dữ liệu…</td></tr>`;
+  else if(!list.length)html=`<tr><td colspan="20" class="msg" style="cursor:default">${filter==='wl'&&!WL.size?'Chưa có mã nào trong danh mục theo dõi. Bấm <span class="star">☆</span> cạnh mã trong bảng (hoặc nút "Theo dõi" trong cửa sổ chi tiết) để thêm.':'Không có mã nào khớp bộ lọc.'}${sector||advN()?'<br><button class="clr2" id="clrAll">✕ Bỏ lọc ngành và lọc nâng cao</button>':''}</td></tr>`;
+  if(errs.length)html+=`<tr><td colspan="20" class="l muted small" style="white-space:normal;cursor:default">Không chấm điểm được: ${errs.map(e=>e.sym+' ('+e.msg+')').join(', ')}</td></tr>`;
   $('tbody').innerHTML=html;
   rowsV.forEach(r=>{if(!r.err)lastPx[r.sym]=r.price});
   document.querySelectorAll('th[data-k]').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'');if(th.dataset.k===sortK)th.textContent+=sortDir<0?' ▼':' ▲'});
@@ -785,11 +975,12 @@ async function loadGroup(g){
   if(Object.values(rw).every(v=>v instanceof Error))data[g]={raw:rw,index,syms,note:G.name+': không kết nối được nguồn dữ liệu.',reports:{}};
   else data[g]={raw:rw,index,syms,note,reports:null};
   recompute();
-  if(data[g].reports===null)await loadReports(g);
+  if(data[g].reports===null)await Promise.all([loadReports(g),loadForeign(g)]);
+  else data[g].foreign={};
 }
 async function loadAll(){
   $('reload').disabled=true;cafefP=null;cafefData=null;data={};allRows=[];quotes={};lastPx={};quoteAt=null;renderAll();
-  await Promise.all(ORDER.map(loadGroup));
+  await Promise.all([...ORDER.map(loadGroup),loadInfo()]);
   loadedAt=new Date();renderStatus();
   $('reload').disabled=false;
   if(inSession())refreshQuotes();   // lấy giá tham chiếu/trần/sàn chính thức
@@ -1050,12 +1241,36 @@ function openDetail(sym){
     <span>ATR 14</span><b>${vnd(r.atr)}</b>`:'<span class="muted">Dưới 50 điểm – chưa đủ tín hiệu để gợi ý mức giá.</span>';
   $('dNote').textContent=r.tags.includes('oversold')?'Bắt đáy là kiểu giao dịch ngược xu hướng, rủi ro cao hơn: nên giải ngân nhỏ và tuân thủ cắt lỗ.':r.tags.includes('hot')?'RSI cao: giá đã tăng nóng, có thể chờ nhịp điều chỉnh về vùng mua.':'Mức giá chỉ là tham khảo theo công thức, hãy kết hợp phân tích cơ bản và tin tức.';
   $('dReports').innerHTML=reportsHtml(r);
+  starBtn(r.sym);
+  const fo=r.fo,cl=x=>x==null?'':chgCls(x);
+  $('dInfo').innerHTML=(r.name||r.sector?`<span>Công ty</span><b style="font-weight:600">${esc(r.name||'—')}</b><span>Ngành</span><b style="font-weight:600">${esc(r.sector||'—')}</b>`:'')+
+    `<span>Vốn hóa</span><b>${r.cap!=null?r.cap.toLocaleString('vi-VN')+' tỷ':'—'}</b>
+    <span>P/E · P/B · ROE</span><b>${r.pe!=null?num(r.pe):'—'} · ${r.pb!=null?num(r.pb):'—'} · ${r.roe!=null?num(r.roe)+'%':'—'}</b>
+    <span>Đỉnh 52 tuần</span><b>${vnd(r.hi52)} (${pct(r.d52)})</b>`+
+    (fo?`<span>Khối ngoại mua ròng</span><b><span class="${cl(fo.n1)}">${fmtTy(fo.n1)}</span> · <span class="${cl(fo.n5)}">${fmtTy(fo.n5)}</span> · <span class="${cl(fo.n20)}">${fmtTy(fo.n20)}</span> tỷ</b>
+    <span></span><span class="small muted">1 · 5 · 20 phiên đến ${esc(fo.d)}${fo.own!=null?` · NN đang sở hữu ${num(fo.own,2)}%`:''}</span>`:
+    `<span>Khối ngoại</span><b class="muted" style="font-weight:400">${fo===undefined?'Đang tải…':'Chưa có dữ liệu'}</b>`);
   if(!$('dlg').open)$('dlg').showModal();chart(r);
   return true;
 }
 
 // ---------- Sự kiện ----------
-$('tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-s]');if(tr)openDetail(tr.dataset.s)});
+$('tbody').addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]');if(w){e.stopPropagation();toggleWL(w.dataset.w);return}
+  if(e.target.closest('#clrAll')){sector='';setAdv({});renderSecs();return}
+  const tr=e.target.closest('tr[data-s]');if(tr)openDetail(tr.dataset.s)});
+$('wlBar').addEventListener('click',e=>{const p=e.target.closest('.pick');if(p)openDetail(p.dataset.s)});
+$('secs').addEventListener('click',e=>{const t=e.target.closest('[data-sec]');if(!t)return;
+  setSector(sector===t.dataset.sec?'':t.dataset.sec);if(sector)$('tablePanel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('secMore').addEventListener('click',e=>{if(e.target.closest('#secMoreBtn')){secAll=!secAll;renderSecs()}});
+$('sec').addEventListener('change',e=>setSector(e.target.value));
+$('advBtn').onclick=()=>{const a=$('adv'),o=a.hidden;a.hidden=!o;$('advBtn').setAttribute('aria-expanded',String(o))};
+$('adv').addEventListener('input',e=>{const k=e.target.dataset.a;if(!k)return;const v=e.target.value;
+  if(v===''||v==null)delete ADV[k];else ADV[k]=k==='fo'?v:+v;lsSet('adv',ADV);
+  const n=advN();$('advBtn').classList.toggle('act',n>0);$('advBtn').textContent='⚙ Lọc nâng cao'+(n?' ('+n+')':'');$('advN').textContent=n?n+' điều kiện đang bật':'';render()});
+$('adv').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;setAdv(k==='clear'?{}:{...PRESET[k]})});
+$('dStar').onclick=()=>{if(openSym)toggleWL(openSym)};
+syncAdv();
 $('hl').addEventListener('click',e=>{
   const p=e.target.closest('.pick');if(p){openDetail(p.dataset.s);return}
   const m=e.target.closest('.more');if(m){setFilter(m.dataset.f);$('tablePanel').scrollIntoView({behavior:'smooth',block:'start'})}});

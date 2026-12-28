@@ -8,6 +8,12 @@
     },
     "api/cafef.js": {
       "maxDuration": 30
+    },
+    "api/info.js": {
+      "maxDuration": 30
+    },
+    "api/foreign.js": {
+      "maxDuration": 30
     }
   }
 }
