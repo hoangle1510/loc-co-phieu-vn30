@@ -288,6 +288,24 @@ td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);
 .stile .sm{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .secmore{margin-top:8px}
 #dStar{white-space:nowrap}
+.qform{display:flex;gap:6px;align-items:center;flex-shrink:0;position:relative}
+.qform input{font:inherit;font-size:14px;width:190px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--ink);text-transform:uppercase;box-shadow:var(--shadow)}
+.qform input::placeholder{text-transform:none;color:var(--ink3)}
+.qform input:focus{outline:2px solid var(--accent);outline-offset:0}
+.qform button{border-radius:999px;padding:7px 14px;font-weight:600}
+.qmsg{position:absolute;top:100%;left:6px;margin-top:3px;font-size:12px;white-space:nowrap;color:var(--ink2)}
+.qmsg.err{color:var(--c-down)}
+.xnote{font-size:11px;font-weight:600;color:var(--accent);background:var(--accentSoft);border-radius:6px;padding:2px 6px;vertical-align:3px}
+@media (max-width:640px){
+  header.top{flex-wrap:wrap}
+  .qform{order:3;flex:1 1 100%;padding-bottom:4px}
+  .qform input{flex:1;width:auto;min-width:0;font-size:16px;padding:8px 14px}
+  .qform button{padding:8px 16px}
+  .qmsg{position:static;margin:0}
+  .qform{flex-wrap:wrap}
+  .qmsg:empty{display:none}
+  .qmsg{flex:1 1 100%;padding-left:6px}
+}
 .dname{font-size:14px;font-weight:600;color:var(--ink);margin:2px 0 1px}
 .dname:empty{display:none}
 .dname span{font-weight:400;color:var(--ink2)}
@@ -329,6 +347,11 @@ td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);
         <div class="sub">160 mã: VN100 (HOSE), HNX30, UPCoM 30 · chấm điểm kỹ thuật + đồng thuận CTCK · chỉ để tham khảo, không phải khuyến nghị đầu tư</div>
       </div>
     </div>
+    <form class="qform" id="qform" autocomplete="off" role="search">
+      <input id="qsym" list="symlist" maxlength="12" placeholder="Nhập mã CK (vd FPT)" aria-label="Nhập mã cổ phiếu để xem đánh giá" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button type="submit">Xem</button><span class="qmsg" id="qmsg" aria-live="polite"></span>
+      <datalist id="symlist"></datalist>
+    </form>
     <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button class="btn-primary" id="reload" aria-label="Cập nhật giá">↻<span class="lg"> Cập nhật giá</span></button></div>
   </header>
 
@@ -523,6 +546,9 @@ let view='ALL',data={},allRows=[],filter='all',sortK='score',sortDir=-1,includeL
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let WL=new Set(lsGet('wl',[])),sector='',ADV=lsGet('adv',{}),INFO=null,infoP=null,secAll=false;
+// mã ngoài danh sách 160 mã (tra bằng ô nhập mã hoặc đang theo dõi): {MÃ:{g,raw,reports,fo}}
+let EXTRA={},extraP={},extraRows=[];
+const findRow=sym=>allRows.find(x=>x.sym===sym&&!x.err)||extraRows.find(x=>x.sym===sym);
 function toggleWL(sym){if(WL.has(sym))WL.delete(sym);else WL.add(sym);lsSet('wl',[...WL]);renderHL();render();if(openSym===sym)starBtn(sym)}
 function starBtn(sym){const b=$('dStar'),on=WL.has(sym);b.classList.toggle('on',on);b.innerHTML=(on?'★':'☆')+'<span class="lg"> '+(on?'Đang theo dõi':'Theo dõi')+'</span>'}
 const ADVK=['scoreMin','rsiMin','rsiMax','valMin','volMin','d52Max','upMin','peMin','peMax','roeMin','capMin','fo'];
@@ -552,7 +578,7 @@ function syncAdv(){document.querySelectorAll('#adv [data-a]').forEach(x=>{const 
 function loadInfo(){
   if(!location.protocol.startsWith('http'))return Promise.resolve();
   if(!infoP)infoP=fetch('/api/info',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).catch(()=>null)
-    .then(j=>{if(j&&typeof j==='object'){INFO=j;recompute()}else{infoP=null;INFO=INFO||{};renderSecs()}});
+    .then(j=>{if(j&&typeof j==='object'){INFO=j;fillSymList();recompute()}else{infoP=null;INFO=INFO||{};renderSecs()}});
   return infoP}
 async function loadForeign(g){
   const D=data[g];if(!location.protocol.startsWith('http')){D.foreign={};return}
@@ -579,15 +605,16 @@ async function refreshQuotes(){
         if(j.s==='ok'&&j.t.length){const k=j.t.length-1;putBar(D.index,j.t[k],j.o[k],j.h[k],j.l[k],j.c[k],j.v[k])}}catch(e){}}));
     // hôm nay có giao dịch không (tránh ngày nghỉ lễ)
     const open=ORDER.some(g=>data[g].index&&data[g].index.t[data[g].index.t.length-1]===T);
-    const syms=[];for(const g of ORDER){const D=data[g];for(const s of D.syms)if(D.raw[s]&&!(D.raw[s] instanceof Error))syms.push({g,s})}
+    const syms=[];for(const g of ORDER){const D=data[g];for(const s of D.syms)if(D.raw[s]&&!(D.raw[s] instanceof Error))syms.push({g,s,raw:D.raw[s]})}
+    for(const s in EXTRA)if(!syms.some(x=>x.s===s))syms.push({g:EXTRA[s].g,s,raw:EXTRA[s].raw});
     const parts=[];for(let k=0;k<syms.length;k+=40)parts.push(syms.slice(k,k+40));
     const res=await Promise.all(parts.map(p=>fetch(QUOTE+p.map(x=>x.s).join(',')).then(r=>r.json()).catch(()=>[])));
-    const where={};syms.forEach(x=>where[x.s]=x.g);
+    const where={};syms.forEach(x=>where[x.s]=x);
     for(const arr of res)for(const q of (Array.isArray(arr)?arr:[])){
-      const g=where[q.sym];if(!g)continue;
+      const w=where[q.sym];if(!w)continue;
       quotes[q.sym]={r:+q.r,c:+q.c,f:+q.f};
       const lp=+q.lastPrice;if(!(lp>0)||!open)continue;
-      putBar(data[g].raw[q.sym],T,+q.openPrice||lp,+q.highPrice||lp,+q.lowPrice||lp,lp,(+q.lot||0)*10)}
+      putBar(w.raw,T,+q.openPrice||lp,+q.highPrice||lp,+q.lowPrice||lp,lp,(+q.lot||0)*10)}
     quoteAt=new Date();recompute();
     if($('dlg').open&&openSym)openDetail(openSym);
   }catch(e){}finally{refreshing=false}
@@ -814,8 +841,18 @@ function recompute(){
       r.fo=D.foreign?D.foreign[s]||null:undefined;r.fn5=r.fo?r.fo.n5:null;
       r.hi52=Math.max(...raw.h.slice(-250));r.d52=r.price/r.hi52-1;
       allRows.push(r)}}
+  extraRows=[];
+  for(const s in EXTRA){const X=EXTRA[s],D=data[X.g];if(!D||!D.market||allRows.some(r=>r.sym===s&&!r.err))continue;
+    const r=analyze(s,X.raw,X.g,D.market);r.extra=true;
+    const q=quotes[s];if(q&&q.r>0&&X.raw.t[X.raw.t.length-1]===todayT()){r.ref=q.r;r.chg=r.price/q.r-1;r.ceilP=q.c;r.floorP=q.f}
+    r.fund=!location.protocol.startsWith('http')?{state:'local'}:X.reports===undefined?{state:'loading'}:
+      fundOf(mergeReps(X.reports,(cafefData||[]).filter(x=>x.sym===s)),r.price);
+    r.fundRank=FUND[r.fund.state].k*10+(r.fund.upside||0);r.tpAvg=r.fund.tpAvg||0;r.upside=r.fund.upside??-9;
+    const inf=INFO&&INFO[s];r.sector=inf?inf[0]:null;r.name=inf?inf[1]:null;r.fullName=inf?inf[6]||inf[1]:null;r.cap=inf?inf[2]:null;r.pe=inf?inf[3]:null;r.pb=inf?inf[4]:null;r.roe=inf?inf[5]:null;
+    r.fo=X.fo;r.fn5=r.fo?r.fo.n5:null;r.hi52=Math.max(...X.raw.h.slice(-250));r.d52=r.price/r.hi52-1;
+    extraRows.push(r)}
   renderAll();
-  if($('dlg').open&&openSym){const r=allRows.find(x=>x.sym===openSym);if(r&&!r.err)$('dReports').innerHTML=reportsHtml(r)}
+  if($('dlg').open&&openSym){const r=findRow(openSym);if(r)$('dReports').innerHTML=reportsHtml(r)}
 }
 const viewRows=()=>allRows.filter(r=>view==='ALL'||r.g===view);
 function renderAll(){renderIdx();renderStatus();renderHL();renderSecs();render()}
@@ -887,7 +924,7 @@ const HL=[
   {k:'both',title:'Kỹ thuật + Cơ bản',desc:'Đồng thuận MUA và từ 50 điểm kỹ thuật',
     test:isBoth,sort:(a,b)=>b.score-a.score,m:r=>`${r.score} điểm · ${pct(r.fund.upside)}`}];
 function renderWL(){
-  const rows=allRows.filter(r=>WL.has(r.sym));$('wlN').textContent=WL.size?'('+WL.size+')':'';
+  const rows=[...allRows.filter(r=>!r.err),...extraRows].filter(r=>WL.has(r.sym));$('wlN').textContent=WL.size?'('+WL.size+')':'';
   if(!WL.size){$('wlBar').innerHTML='';return}
   const body=rows.length?'<div class="picks">'+rows.sort((a,b)=>a.sym.localeCompare(b.sym)).map(r=>{if(r.err)return '';const pc=pcls(r);return `<button class="pick" data-s="${r.sym}">
       <span class="ps ${pc}">${r.sym}</span><span class="pe">${GROUPS[r.g].ex}</span><span class="pm">${r.score} điểm${r.tags.includes('breakout')?' · Breakout':r.tags.includes('trend')?' · Xu hướng':''}</span><span class="pc ${pc}">${arrow(pc)} ${pct(r.chg)}</span></button>`}).join('')+'</div>'
@@ -982,9 +1019,10 @@ async function loadGroup(g){
   else data[g].foreign={};
 }
 async function loadAll(){
-  $('reload').disabled=true;cafefP=null;cafefData=null;data={};allRows=[];quotes={};lastPx={};quoteAt=null;renderAll();
+  $('reload').disabled=true;cafefP=null;cafefData=null;data={};allRows=[];quotes={};lastPx={};quoteAt=null;EXTRA={};extraP={};extraRows=[];renderAll();
   await Promise.all([...ORDER.map(loadGroup),loadInfo()]);
   loadedAt=new Date();renderStatus();
+  [...WL].filter(s=>!allRows.some(r=>r.sym===s&&!r.err)).forEach(s=>loadExtra(s).catch(()=>{}));
   $('reload').disabled=false;
   if(inSession())refreshQuotes();   // lấy giá tham chiếu/trần/sàn chính thức
 }
@@ -1231,9 +1269,9 @@ function reportsHtml(r){
 }
 
 function openDetail(sym){
-  const r=allRows.find(x=>x.sym===sym);if(!r||r.err)return false;openSym=sym;
+  const r=findRow(sym);if(!r)return false;openSym=sym;
   const pc=pcls(r);
-  $('dTitle').innerHTML=`<span class="${pc}">${r.sym}</span> <span class="ex">${r.ex}</span> · ${r.score} điểm · ${rating(r)}`;
+  $('dTitle').innerHTML=`<span class="${pc}">${r.sym}</span> <span class="ex">${r.ex}</span> · ${r.score} điểm · ${rating(r)}${r.extra?' <span class="xnote" title="Mã không thuộc VN100 / HNX30 / UPCoM 30 nên không có trong bảng lọc">Ngoài danh sách lọc</span>':''}`;
   $('dSub').innerHTML=`Giá <b class="${pc}">${vnd(r.price)} ${arrow(pc)} ${pct(r.chg)}</b> · GTGD TB20: ${num(r.val20,1)} tỷ/phiên · tín hiệu tính theo phiên ${ddmm(r.dateUsed)}${r.live&&includeLive?' (đang giao dịch)':''}`;
   $('dChecks').innerHTML=r.checks.map(x=>`<li><span>${x.pts>0?'✓':'✗'} ${x.label}</span><b>${x.pts}/${x.max}</b></li>`).join('')+`<li><span><b>Tổng</b></span><b>${r.score}/100</b></li>`;
   const show=showLv(r);
@@ -1274,6 +1312,37 @@ $('adv').addEventListener('input',e=>{const k=e.target.dataset.a;if(!k)return;co
   const n=advN();$('advBtn').classList.toggle('act',n>0);$('advBtn').textContent='⚙ Lọc nâng cao'+(n?' ('+n+')':'');$('advN').textContent=n?n+' điều kiện đang bật':'';render()});
 $('adv').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;setAdv(k==='clear'?{}:{...PRESET[k]})});
 $('dStar').onclick=()=>{if(openSym)toggleWL(openSym)};
+// ---------- Ô nhập mã: xem đánh giá của bất kỳ mã nào ----------
+const EXG={HSX:'VN100',HOSE:'VN100',HNX:'HNX30',UPCOM:'UPCOM'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fillSymList(){if(!INFO)return;
+  $('symlist').innerHTML=Object.keys(INFO).filter(k=>/^[A-Z0-9]{3}$/.test(k)).sort().map(k=>`<option value="${k}">${esc(INFO[k][6]||INFO[k][1]||'')}</option>`).join('')}
+function loadExtra(s){
+  if(EXTRA[s])return Promise.resolve(EXTRA[s]);
+  if(!extraP[s])extraP[s]=(async()=>{
+    // sàn: theo Vietcap (INFO), dự phòng theo VPS (UPX = UPCoM, còn lại coi là HOSE)
+    let g=INFO&&INFO[s]&&EXG[String(INFO[s][7]||'').toUpperCase()];
+    if(!g){try{const j=await (await fetch(QUOTE+s)).json();const q=Array.isArray(j)&&j.find(x=>x.sym===s);if(q)g=q.marketId==='UPX'?'UPCOM':q.marketId==='HNX'?'HNX30':'VN100'}catch(e){}}
+    if(!g)throw new Error('Không tìm thấy mã '+s);
+    let raw;try{raw=await getHist(s)}catch(e){throw new Error(s+': '+(e.message&&e.message.includes('60')?'chưa đủ 60 phiên giao dịch để chấm điểm':'không tải được dữ liệu giá'))}
+    for(let k=0;k<150&&!(data[g]&&data[g].market);k++)await sleep(200);   // chờ chỉ số sàn tải xong
+    if(!(data[g]&&data[g].market))throw new Error('Chưa tải xong dữ liệu thị trường, thử lại sau');
+    const X={g,raw};EXTRA[s]=X;
+    if(location.protocol.startsWith('http')){
+      fetch('/api/reports?syms='+s,{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).then(j=>{X.reports=j[s]??null}).catch(()=>{X.reports=null}).then(recompute);
+      fetch('/api/foreign?syms='+s,{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).then(j=>{X.fo=j[s]||null}).catch(()=>{X.fo=null}).then(recompute);
+    }else{X.reports=null;X.fo=null}
+    recompute();return X})().catch(e=>{delete extraP[s];throw e});
+  return extraP[s]}
+async function lookup(v){
+  const s=String(v||'').trim().toUpperCase().split(/[\s–-]/)[0],m=$('qmsg');m.className='qmsg';
+  if(!/^[A-Z0-9]{3,10}$/.test(s)){m.className='qmsg err';m.textContent='Nhập mã cổ phiếu, ví dụ FPT';return}
+  if(openDetail(s)){m.textContent='';$('qsym').value='';return}
+  m.textContent='Đang tải '+s+'…';
+  try{await loadExtra(s);m.textContent='';$('qsym').value='';$('qsym').blur();openDetail(s)}
+  catch(e){m.className='qmsg err';m.textContent=e.message||('Không tìm thấy mã '+s)}}
+$('qform').addEventListener('submit',e=>{e.preventDefault();lookup($('qsym').value)});
+$('qsym').addEventListener('input',e=>{if(!e.target.value)$('qmsg').textContent=''});
 syncAdv();
 $('hl').addEventListener('click',e=>{
   const p=e.target.closest('.pick');if(p){openDetail(p.dataset.s);return}
@@ -1309,7 +1378,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b
   if(g==='VN30')g='VN100';   // link cũ dạng #VN30/...
   if(GROUPS[g])setView(g);
   // mở chi tiết ngay khi mã đó tải xong
-  if(s){const iv=setInterval(()=>{if(openDetail(s)||Object.keys(data).length===3)clearInterval(iv)},400)}
+  if(s){const iv=setInterval(()=>{if(openDetail(s)){clearInterval(iv);return}if(Object.keys(data).length===3){clearInterval(iv);lookup(s)}},400)}
   await loadAll();
 })();
 </script>
