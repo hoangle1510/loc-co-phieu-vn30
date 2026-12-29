@@ -51,6 +51,8 @@ h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--ink2);font-size:12.5px}
 .actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
 .btn-primary{background:var(--accentBg);color:var(--onAccent);border-color:transparent;font-weight:600;padding:8px 14px}
+#bell{padding:8px 12px;white-space:nowrap}
+#bell.on{color:var(--accent);border-color:var(--accent)}
 
 /* chọn sàn */
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:3px;gap:2px;margin-top:16px;box-shadow:var(--shadow);overflow-x:auto;max-width:100%}
@@ -209,6 +211,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .sub{font-size:11.5px;line-height:1.4}
   .btn-primary{padding:8px 12px;font-size:16px}
   .btn-primary .lg{display:none}
+  #bell{padding:8px 11px;font-size:16px}
+  #bell .lg{display:none}
   #tabs{margin-top:12px;width:auto}
   .seg button{padding:7px 11px;font-size:14px;flex:1 0 auto}
   #tabs button small{display:none}
@@ -353,7 +357,7 @@ td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);
       <button type="submit">Xem</button><span class="qmsg" id="qmsg" aria-live="polite"></span>
       <datalist id="symlist"></datalist>
     </form>
-    <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button class="btn-primary" id="reload" aria-label="Cập nhật giá">↻<span class="lg"> Cập nhật giá</span></button></div>
+    <div class="actions"><a id="logout" href="/?logout" hidden class="small muted">Đăng xuất</a><button id="bell" hidden aria-label="Thông báo khi có mã mới đạt từ 70 điểm">🔕<span class="lg"> Bật thông báo</span></button><button class="btn-primary" id="reload" aria-label="Cập nhật giá">↻<span class="lg"> Cập nhật giá</span></button></div>
   </header>
 
   <div class="seg" id="tabs" role="tablist">
@@ -487,7 +491,8 @@ td.sec{max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);
             <li>Khối ngoại: giá trị mua ròng (mua − bán) của nhà đầu tư nước ngoài trong 1, 5, 20 phiên đã kết thúc gần nhất, nguồn CafeF. <b>NN ròng 5P</b> dương = mua ròng.</li>
             <li><b>Bức tranh ngành</b>: điểm kỹ thuật trung bình, % thay đổi giá trung bình trong ngày, số mã từ 70 điểm và tổng mua ròng của khối ngoại 5 phiên của các mã thuộc ngành (trong danh sách lọc).</li></ul>
           <h3>Danh sách mã</h3>
-          <ul><li>Từ 28/12/2026 toàn bộ cổ phiếu niêm yết HNX đã chuyển sang HOSE; HOSE chia 2 bảng. <span class="ex pr">Prime</span> Bảng Chính: đủ 153 mã theo danh sách HOSE công bố, áp dụng từ 28/12/2026. <span class="ex">Standard</span> Bảng Tiêu chuẩn: 50 mã vốn hóa lớn nhất (trong 558 mã), xếp hạng mới nhất từ Vietcap. Nhãn <span class="ex vn30">VN30</span> đánh dấu mã thuộc rổ VN30. UPCoM: 30 mã vốn hóa lớn nhất (không xét thanh khoản).</li></ul>
+          <ul><li>Từ 28/12/2026 toàn bộ cổ phiếu niêm yết HNX đã chuyển sang HOSE; HOSE chia 2 bảng. <span class="ex pr">Prime</span> Bảng Chính: đủ 153 mã theo danh sách HOSE công bố, áp dụng từ 28/12/2026. <span class="ex">Standard</span> Bảng Tiêu chuẩn: 50 mã vốn hóa lớn nhất (trong 558 mã), xếp hạng mới nhất từ Vietcap. Nhãn <span class="ex vn30">VN30</span> đánh dấu mã thuộc rổ VN30. UPCoM: 30 mã vốn hóa lớn nhất (không xét thanh khoản).</li>
+          <li><b>🔔 Thông báo</b>: mỗi ngày giao dịch, khoảng 15:00–16:00, máy chủ chấm điểm lại 233 mã theo giá đóng cửa và gửi thông báo khi có mã <b>mới</b> đạt từ 70 điểm (phiên trước dưới 70, không tính mã thanh khoản thấp). iPhone: cần iOS 16.4 trở lên, "Thêm vào MH chính" rồi mở app từ màn hình chính và bấm 🔔.</li></ul>
         </div>
       </div>
     </div>
@@ -1370,6 +1375,41 @@ $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');i
 $('q').addEventListener('input',render);
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='sym'||k==='g')?1:-1}render()});
 $('reload').onclick=loadAll;
+// ---------- Thông báo mã mới đạt từ 70 điểm (iPhone: phải mở từ "Thêm vào MH chính") ----------
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+let swReg=null,pushKey=null;
+const b64u=x=>{const r=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function bellSet(st){const b=$('bell'),on=st==='on';b.dataset.st=st;b.classList.toggle('on',on);
+  b.innerHTML=(on?'🔔':'🔕')+'<span class="lg"> '+(on?'Đang bật thông báo':'Bật thông báo')+'</span>';
+  b.title=on?'Đang nhận thông báo mã mới đạt từ 70 điểm – bấm để tắt':'Bật thông báo khi có mã mới đạt từ 70 điểm'}
+async function bellInit(){const b=$('bell');
+  if(!location.protocol.startsWith('http'))return;
+  if(!pushOK()){if(isIOS&&!standalone){bellSet('off');b.dataset.st='ios';b.hidden=false}return}
+  try{swReg=await navigator.serviceWorker.register('/sw.js')}catch(e){return}
+  navigator.serviceWorker.addEventListener('message',e=>{const s=e.data&&e.data.open;if(s&&!openDetail(s))lookup(s)});
+  const sub=await swReg.pushManager.getSubscription().catch(()=>null);
+  bellSet(sub&&Notification.permission==='granted'?'on':'off');b.hidden=false;
+  fetch('/api/push').then(r=>r.json()).then(j=>{if(j&&j.ready&&j.key)pushKey=j.key}).catch(()=>{})}
+async function bellClick(){const b=$('bell'),st=b.dataset.st;
+  if(st==='ios'){alert('Để nhận thông báo trên iPhone: bấm nút Chia sẻ của Safari → "Thêm vào MH chính", rồi mở app Lọc cổ phiếu từ màn hình chính và bấm 🔔.');return}
+  b.disabled=true;
+  try{
+    if(st==='on'){const sub=await swReg.pushManager.getSubscription();
+      if(sub){await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unsub:sub.endpoint})}).catch(()=>{});await sub.unsubscribe()}
+      bellSet('off');return}
+    const perm=await Notification.requestPermission();   // phải gọi ngay khi bấm (yêu cầu của iPhone)
+    if(perm!=='granted'){alert('Bạn chưa cho phép thông báo. Vào Cài đặt → Thông báo → Lọc cổ phiếu để bật, rồi bấm 🔔 lại.');return}
+    if(!pushKey){const j=await (await fetch('/api/push')).json();if(!j||!j.ready||!j.key)throw new Error('máy chủ chưa cài đặt xong phần thông báo');pushKey=j.key}
+    const sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pushKey)});
+    const r=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON()})});
+    if(!r.ok)throw new Error('không lưu được đăng ký');
+    bellSet('on');
+  }catch(e){alert('Chưa bật được thông báo: '+(e.message||e))}
+  finally{b.disabled=false}}
+$('bell').onclick=bellClick;
+bellInit();
 const OLDG={VN30:'PRIME',VN100:'PRIME',HNX30:'ALL'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&b.dataset.g!==view)setView(b.dataset.g)});
 (async()=>{

@@ -1,7 +1,7 @@
 {
   "name": "Lọc cổ phiếu – Tín hiệu trading",
   "short_name": "Lọc cổ phiếu",
-  "description": "Chấm điểm kỹ thuật + đồng thuận CTCK cho VN100, HNX30, UPCoM 30. Chỉ để tham khảo.",
+  "description": "Chấm điểm kỹ thuật + đồng thuận CTCK cho HOSE Prime, HOSE Standard, UPCoM 30. Thông báo mã mới đạt từ 70 điểm. Chỉ để tham khảo.",
   "lang": "vi",
   "start_url": "/",
   "scope": "/",
